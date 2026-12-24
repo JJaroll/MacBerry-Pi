@@ -17,12 +17,12 @@
 4. [Jumpers de soldadura](#4-jumpers-de-soldadura)
 5. [Raspberry Pi 5](#5-raspberry-pi-5)
 6. [Otras formas de alimentar la Pi 5](#6-otras-formas-de-alimentar-la-pi-5)
-7. [Montaje con fuente oficial y tarjeta de audio USB](#7-montaje-con-fuente-oficial-y-tarjeta-de-audio-usb)
+7. [Audio con tarjeta USB y micrófono](#7-audio-con-tarjeta-usb-y-micrófono)
 8. [Botones de la placa IO](#8-botones-de-la-placa-io-diseño-propuesto)
 9. [Programar el ATmega](#9-programar-el-atmega)
 10. [Pruebas antes de cerrar el chasis](#10-pruebas-antes-de-cerrar-el-chasis)
 
-> **Dos configuraciones.** Las secciones 1 a 5 describen la **opción A** (la Pi recibe +5 V de la Down Converter y el audio sale del adaptador HDMI→VGA). Si usas la **fuente oficial de la Pi 5 (opción F)**, aplica los cambios de la [sección 7](#7-montaje-con-fuente-oficial-y-tarjeta-de-audio-usb) y **no conectes** el +5 V a los pines GPIO.
+> **Alimentación base.** Esta guía usa la **fuente oficial de la Raspberry Pi 5 (opción F)** por USB-C: no conectes el +5 V de la Down Converter a los pines GPIO. Las otras formas de alimentarla, incluida la opción A (pines 2 y 4), están en la [sección 6](#6-otras-formas-de-alimentar-la-pi-5).
 
 ## 1. Resumen de conexiones
 
@@ -38,7 +38,7 @@
 | Placa down converter (Rev 1, borneras J1 y J2) | Placa adaptadora | Breakout pasivo del conector J7 del PAV. Recibe 24 VAC y DCO, y entrega los rieles en borneras. Trae header de ventilador con JP1 para elegir 5 V o 12 V. |
 | Adaptador HDMI→VGA (con salida de audio 3.5 mm) | Módulo externo | Convierte la salida HDMI de la Pi a VGA para la J20. Elige uno con jack de audio: te ahorra el extractor HDMI aparte, porque la Pi 5 no tiene salida analógica. |
 | Amplificador (PAM8403, 5 V estéreo) | Módulo externo | Clase D estéreo de 5 V, hasta 3 W por canal en 4 Ω: calza con los parlantes originales de 28 mm. Sus salidas son BTL, así que ningún terminal de parlante va a GND. |
-| Raspberry Pi 5 (4 GB) | Computador | Recibe +5 V del down converter por GPIO, saca video y audio por micro-HDMI 0 y, opcionalmente, conversa con el ATmega por UART para ajustar geometría y brillo. |
+| Raspberry Pi 5 (4 GB) | Computador | Se alimenta con su fuente oficial por USB-C, saca video y audio por micro-HDMI 0 y, opcionalmente, conversa con el ATmega por UART para ajustar geometría y brillo. |
 
 ### Cables
 
@@ -247,23 +247,17 @@
 | DC J1-6 +5 V | VCC |
 | DC J1-2 GND | GND |
 
-- Usa la segunda borna de +5 V y GND para no empalmar con la línea de la Pi.
+- La Pi no se alimenta desde esta placa.
 
-#### +5 V a la Raspberry Pi 5
+#### Energía de la Raspberry Pi 5
 
-- **Categoría:** Energía DC
-- **Desde:** Placa down converter, J1-5 y J1-1
-- **Hacia:** Raspberry Pi 5, pines 2, 4 y 6
-- **Cable:** 18–20 AWG, lo más corto posible
+- **Categoría:** Energía
+- **Desde:** Fuente oficial de la Pi 5 (el cable entra al iMac)
+- **Hacia:** Raspberry Pi 5, puerto USB-C
 
-| Origen | Destino | Referencia |
-|---|---|---|
-| DC J1-5 +5 V | Pi pin 2 y pin 4 | ideal un cable a cada pin |
-| DC J1-1 GND | Pi pin 6 |  |
-
-- Riel conmutado: la Pi enciende y se apaga junto con la CRT.
-- Por GPIO no hay negociación USB-PD. Agrega usb_max_current_enable=1 solo si el riel entrega 5 A reales.
-- Valida bajo carga: vcgencmd get_throttled debe devolver 0x0.
+- No conectes nada a los pines 2 y 4; la bornera DC J1-5 queda libre.
+- La Pi no depende de la CRT: apágala con `sudo poweroff`. Para volver a arrancarla, desenchufa y enchufa su fuente (o usa su botón, si queda accesible).
+- Valida bajo carga: `vcgencmd get_throttled` debe devolver `0x0`.
 
 #### Ajuste de imagen por serial (opcional) *(opcional)*
 
@@ -303,10 +297,10 @@
 3. **Relé y LED verde.** D7 activa el LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3.
 4. **DCO habilita energía.** La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.
 5. **Inicialización del IVAD.** 500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.
-6. **Arrancan la Pi y el amplificador.** El +5 V llega a los pines 2 y 4 de la Pi y al PAM8403. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.
+6. **Arrancan la Pi y el amplificador.** El +5 V llega al PAM8403; la Pi ya tiene energía de su fuente. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.
 7. **Imagen.** HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.
 8. **Sonido.** Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).
-9. **Apagado.** Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. Si presionas el botón con la Pi encendida, le cortas la energía de golpe.
+9. **Apagado.** Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.
 
 ## 3. Pines por conector
 
@@ -498,10 +492,10 @@
 
 | Borne | Riel | Uso propuesto |
 |---|---|---|
-| 1 | GND | Pi pin 6 |
+| 1 | GND | libre (Pi en opción A) |
 | 2 | GND | amplificador |
 | 3, 4 | +12 V | libre |
-| 5 | +5 V | Pi pines 2 y 4 |
+| 5 | +5 V | libre (Pi en opción A) |
 | 6 | +5 V | amplificador |
 | 7, 8 | +3.3 V | libre |
 | 9 | +8 V standby, +12 V encendido | libre |
@@ -532,8 +526,6 @@
 
 | Pin | Función | Conecta con |
 |---|---|---|
-| 2, 4 | +5 V | DC J1-5 |
-| 6 | GND | DC J1-1 |
 | 8 | GPIO14 TXD | J20 J5-3 (opcional) |
 | 10 | GPIO15 RXD | divisor ← J20 J5-5 (opcional) |
 | 14 | GND | J20 J3-6 (opcional) |
@@ -545,7 +537,7 @@
 |---|---|
 | micro-HDMI 0 | video y audio al adaptador |
 | USB-A | energía del adaptador (si la pide) |
-| USB-C | libre: la Pi se alimenta por GPIO |
+| USB-C | fuente oficial de la Pi 5 |
 
 ## 4. Jumpers de soldadura
 
@@ -621,8 +613,7 @@ La placa J20 ya inicializa el IVAD; la Pi solo aporta video, audio y, si quieres
 
 | Pin o puerto | Señal | Destino |
 |---|---|---|
-| 2 y 4 | +5 V | DC J1-5 |
-| 6 | GND | DC J1-1 |
+| USB-C | 5 V | fuente oficial de la Pi 5 |
 | 8 GPIO14 | TXD | J20 J5-3 (opcional) |
 | 10 GPIO15 | RXD | J20 J5-5 con divisor 1 kΩ / 2 kΩ (opcional) |
 | 14 | GND | J20 J3-6, referencia UART (opcional) |
@@ -632,13 +623,9 @@ La placa J20 ya inicializa el IVAD; la Pi solo aporta video, audio y, si quieres
 
 No conectes el I2C de la Pi al cable J20: con la placa J20 instalada, el ATmega es el único maestro del bus del IVAD.
 
-### Alimentación: decide antes de cablear
+### Alimentación
 
-- **A. Riel +5 V conmutado** — DC J1-5 directo a los pines 2 y 4. Sin módulos extra; la Pi enciende con la CRT. Apaga siempre con `sudo poweroff` y deja que la CRT se apague sola.
-
-- **B. Reductor desde +15 V standby** — DC J1-10 → módulo DC-DC (XY-3606 o similar) → 5 V. La Pi puede quedar encendida con la CRT apagada. La capacidad del standby es desconocida y la línea sube a 24 V al encender: verifica el rango de entrada del módulo y mide antes.
-
-En ambos casos valida con MIN/MAX HOLD y `vcgencmd get_throttled`.
+Fuente oficial por USB-C (opción F). Si eliges otra, revisa la [sección 6](#6-otras-formas-de-alimentar-la-pi-5) antes de cablear.
 
 ### Configuración del sistema
 
@@ -650,8 +637,6 @@ video=HDMI-A-1:1024x768@75D
 ```
 # /boot/firmware/config.txt
 dtoverlay=vc4-kms-v3d
-# solo si el riel +5 V entrega 5 A reales
-usb_max_current_enable=1
 # solo si usas el UART con la J20
 dtparam=uart0=on
 ```
@@ -698,7 +683,7 @@ Solo responde con la CRT encendida. Si la Pi está en el riel conmutado, `o` tam
 
 ## 6. Otras formas de alimentar la Pi 5
 
-La guía usa por defecto GPIO directo desde el riel conmutado (Opción A). Estas son las alternativas revisadas.
+La guía usa la fuente oficial (opción F). Estas son todas las opciones revisadas.
 
 | Método | Riel de origen | ¿Necesita PSU_MAX_CURRENT? | ¿Pi se apaga con la CRT? | Complejidad |
 |---|---|---|---|---|
@@ -709,13 +694,11 @@ La guía usa por defecto GPIO directo desde el riel conmutado (Opción A). Estas
 | E — Módulo fuente PD | Cualquier riel DC | Normalmente sí igual | Depende del riel | Alta, poco beneficio |
 | F — Cargador oficial + botón | Red eléctrica (independiente) | No | No, apagado por software | Media |
 
-### A — GPIO directo (la de esta guía)
+### A — GPIO directo
 
 *Ya documentada en Pi 5*
 
-DC J1-5 (+5V) y J1-1 (GND) directo a los pines 2/4 y 6 de la Pi. Es el método que usa el resto de la guía.
-
-Ver las dos variantes (riel conmutado o standby) en [Raspberry Pi 5](#5-raspberry-pi-5).
+DC J1-5 (+5V) y J1-1 (GND) directo a los pines 2/4 y 6 de la Pi. Sin fuente aparte: la Pi enciende y se corta con la CRT. Si presionas el botón con la Pi encendida, le cortas la energía de golpe. Comprueba antes el riel con una carga resistiva (mínimo 4,75 V) y agrega `usb_max_current_enable=1` solo si entrega 5 A reales.
 
 ### B — Reductor DC-DC desde +15V standby
 
@@ -723,7 +706,7 @@ Ver las dos variantes (riel conmutado o standby) en [Raspberry Pi 5](#5-raspberr
 
 Un módulo reductor (ej. XY-3606) baja el standby +15V a 5V estables. La Pi queda encendida aunque la CRT esté apagada.
 
-Detalle completo en [Raspberry Pi 5](#5-raspberry-pi-5).
+Cableado: DC J1-10 → módulo → 5 V → Pi. La capacidad del standby es desconocida y la línea sube a 24 V al encender: verifica el rango de entrada del módulo y mide antes.
 
 ### C — USB-C directo desde el down converter
 
@@ -761,7 +744,7 @@ Casi ningún módulo comercial implementa el perfil opcional 5V/5A que pide la P
 
 ### F — Cargador oficial independiente + botón sincronizado
 
-*La más robusta*
+*La de esta guía*
 
 El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda siempre alimentada; el botón del iMac dispara la CRT *y*, en paralelo, el apagado/encendido por software de la Pi.
 
@@ -771,24 +754,21 @@ El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda 
 | 2do toque, todo encendido | apaga la CRT de inmediato | J2 pide apagado de software (real, sin corte brusco) |
 | Pi termina de apagarse | sin cambios | queda "apagada pero alimentada", lista para el próximo toque |
 
-**Cablea un segundo hilo** desde el mismo contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es una conexión pasiva en paralelo: no interfiere con lo que ya lee el ATmega.
+**Opcional, solo si no conectas el botón ▶ del panel IO** (comparte línea con el frontal): **cablea un segundo hilo** desde el mismo contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es una conexión pasiva en paralelo: no interfiere con lo que ya lee el ATmega.
 
 **Usa Raspberry Pi OS Lite** si quieres que un solo toque apague todo de forma simétrica. En Desktop, apagar pide un segundo toque de confirmación (o ajusta `HandlePowerKey` en logind.conf, aunque no siempre se respeta del todo).
 
 El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.
 
-## 7. Montaje con fuente oficial y tarjeta de audio USB
+## 7. Audio con tarjeta USB y micrófono
 
-Es la configuración del [ensamblaje interactivo](https://jjaroll.github.io/MacBerry-Pi/#/fase/4). Cambia respecto de las secciones 1 a 5:
+Es la variante del [ensamblaje interactivo](https://jjaroll.github.io/MacBerry-Pi/#/fase/4). Cambia respecto de la sección 1:
 
 | Tema | Cambio |
 |---|---|
-| Energía de la Pi | Fuente oficial de la Pi 5 por USB-C; el cable entra al iMac. Sin cables a los pines 2, 4 y 6. |
-| Bornera DC J1-5 (+5 V) | Queda libre. |
 | Amplificador | Se alimenta desde DC J1-6 (+5 V) y GND (J1-1 o J1-2). |
 | Audio | Tarjeta de audio USB → PAM8403 (punta = L, anillo = R, manga = GND) → J22 J2-7 a J2-10. |
 | Micrófono | Jack J3 de la J22 → entrada de micrófono de la tarjeta, con cable de 3,5 mm macho–macho. |
-| Apagado | `sudo poweroff` y luego desenchufa su fuente, o cablea el botón al header J2 de la Pi ([opción F](#f--cargador-oficial-independiente--botón-sincronizado)). |
 
 La alternativa para los parlantes es el jack del adaptador HDMI→VGA (o un extractor de audio HDMI); ninguno de los dos tiene entrada de micrófono.
 
@@ -829,7 +809,7 @@ Gestos propuestos:
 | En ajuste: largo | Siguiente parámetro | Pi |
 | En ajuste: 3 s | Guarda el preset y sale | Pi |
 
-- Si el header de botón de la Pi está en paralelo con el botón frontal (opción F), ▶ también accionaría la Pi: omite ese hilo para que ▶ controle solo la CRT.
+- No cablees el botón al header J2 de la Pi (opcional de la opción F): ▶ controla solo la CRT. La Pi se apaga con `sudo poweroff`.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
 
@@ -865,11 +845,11 @@ Con las opciones 1 y 2 sube antes `BUFFER_LENGTH` y `TWI_BUFFER_LENGTH` a 128. E
 - [ ] Unos 24 VAC entre J2-1 y J2-2 de la J22, con el multímetro en VAC.
 - [ ] Botón: LED verde encendido y el sonido de la CRT al activarse.
 - [ ] Placa DC: +3.3, +5 y +12 V presentes en J1 tras el encendido.
-- [ ] Riel +5 V con carga resistiva: MIN/MAX HOLD sin bajar de 4.75 V.
+- [ ] Solo opción A, riel +5 V con carga resistiva: MIN/MAX HOLD sin bajar de 4.75 V.
 
 ### Con la Pi conectada
 
-- [ ] Con fuente oficial: el cable entra al iMac sin quedar tenso ni rozar la CRT.
+- [ ] El cable de la fuente oficial entra al iMac sin quedar tenso ni rozar la CRT.
 - [ ] Con tarjeta USB: `arecord` graba el micrófono del iMac (si no, cambia el modo de los jumpers de la J22).
 - [ ] vcgencmd get_throttled devuelve 0x0 con CPU y USB bajo carga.
 - [ ] Imagen estable a 1024×768 y 75 Hz.

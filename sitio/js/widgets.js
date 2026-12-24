@@ -119,8 +119,8 @@
 
   /* ---------- Alimentación ---------- */
   const AQ = [
-    { q: "¿Quieres que la Pi siga encendida cuando la CRT esté apagada?", sig: [1, 2] },
-    { q: "¿Aceptas un cargador oficial aparte, enchufado a la pared (independiente del iMac)?", sig: ["F", "B"] },
+    { q: "¿Aceptas usar la fuente oficial de la Pi 5, con su cable entrando al iMac?", sig: ["F", 1] },
+    { q: "¿Quieres que la Pi siga encendida cuando la CRT esté apagada?", sig: ["B", 2] },
     { q: "¿Prefieres entrar por el puerto USB-C en vez de los pines GPIO?", sig: [3, "A"] },
     { q: "¿Aceptas un módulo reductor extra (buck desde +12 V)?", sig: ["D", "C"] }
   ];

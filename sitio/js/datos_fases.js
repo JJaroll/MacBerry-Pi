@@ -308,8 +308,8 @@ MB.FASES = [
     { t: "img", s: MB.img("analog_board_on.jpg"), a: "Señal de la placa analógica encendida", p: "Osciloscopio con la placa analógica encendida (proyecto original)." }
   ] },
   { id: "8.3", t: "Prueba el +5 V con carga", b: [
-    { t: "p", x: "Antes de conectar la Pi, comprueba que el riel de +5 V aguanta: conecta una **carga resistiva de potencia** que tire de una corriente parecida a la esperada (la Pi 5 puede pedir hasta 5 A) y mide con **MIN/MAX HOLD**: no debe bajar de **4,75 V**." },
-    { t: "aviso", n: "aviso", x: "La capacidad real del riel +5 V del down converter no está documentada. Si cae por debajo de 4,75 V, la opción A no es adecuada para tu equipo: considera B o F." }
+    { t: "p", x: "**Solo opción A.** Antes de conectar la Pi, comprueba que el riel de +5 V aguanta: conecta una **carga resistiva de potencia** que tire de una corriente parecida a la esperada (la Pi 5 puede pedir hasta 5 A) y mide con **MIN/MAX HOLD**: no debe bajar de **4,75 V**." },
+    { t: "aviso", n: "aviso", x: "Con la fuente oficial (opción F) este riel solo alimenta el amplificador y la prueba con 5 A no es necesaria. Es para la opción A: si cae por debajo de 4,75 V, usa B o F." }
   ] }
 ] },
 
@@ -317,7 +317,7 @@ MB.FASES = [
 { id: 9, ico: "9", t: "Configurar la Raspberry Pi 5", r: "Sistema operativo, modo de video, UART, audio y alimentación.", pasos: [
   { id: "9.1", t: "Instala el sistema", b: [
     { t: "num", i: ["Graba **Raspberry Pi OS** en la microSD con Raspberry Pi Imager. Activa SSH y la red en las opciones del Imager.", "Arranca la Pi con un **monitor normal** por micro-HDMI 0 y deja todo configurado antes de llevarla al iMac.", "Actualiza: `sudo apt update && sudo apt full-upgrade`."] },
-    { t: "aviso", n: "consejo", x: "Con la opción F elige Raspberry Pi OS **Lite** si quieres que un solo toque del botón apague todo." }
+    { t: "aviso", n: "consejo", x: "Si usas el botón sincronizado opcional (paso 9.7), elige Raspberry Pi OS **Lite** para que un solo toque apague la Pi." }
   ] },
   { id: "9.2", t: "Fija el modo de video", b: [
     { t: "p", x: "Con la Pi 5 el modo se fija en `cmdline.txt` (las directivas `hdmi_*` antiguas se ignoran con [[KMS]]). El generador crea los textos a tu medida:" },
@@ -348,8 +348,8 @@ MB.FASES = [
     { t: "num", i: ["En el menú de sonido de Raspberry Pi OS, elige la salida **HDMI**.", "Prueba: `speaker-test -c2 -t wav` (debes oír izquierda y derecha).", "Sin sonido: alimenta el adaptador por USB (si la pide) y revisa el +5 V del amplificador."] },
     { t: "ok", x: "Audio en ambos parlantes, sin zumbido." }
   ] },
-  { id: "9.7", t: "Opción F: botón sincronizado", si: { alim: "F" }, b: [
-    { t: "p", x: "Cablea un segundo hilo desde el contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado va a GND. Es una conexión pasiva en paralelo." },
+  { id: "9.7", t: "Opcional: botón frontal sincronizado", si: { alim: "F" }, b: [
+    { t: "p", x: "**Omite este paso si conectas el botón ▶ del panel IO**: comparte línea con el frontal y apagaría la Pi al apagar la CRT. Cablea un segundo hilo desde el contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado va a GND. Es una conexión pasiva en paralelo." },
     { t: "tabla", c: ["Evento", "CRT", "Pi"], f: MB.ALIM_EVENTOS_F }
   ] },
   { id: "9.8", t: "Apagado correcto", b: [

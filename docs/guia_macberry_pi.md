@@ -168,7 +168,7 @@ Para una instalación limpia, profesional y libre de errores de cableado, se dis
 ![Placa J22 Instalada](../originales/imagenes/J22_board_installed.jpg "Placa adaptadora J22 instalada")
 
 ### 6.3. Placa Reductora / Down Converter Breakout Board
-- **Función:** Se conecta a la placa reductora original de Apple para extraer tensiones continuas reguladas (**+12V, +5V, +3.3V**) y alimentar la Raspberry Pi, el amplificador de audio y un ventilador de refrigeración.
+- **Función:** Se conecta a la placa reductora original de Apple para extraer tensiones continuas reguladas (**+12V, +5V, +3.3V**) y alimentar el amplificador de audio y un ventilador de refrigeración.
 - [Descargar archivos Gerber de la Placa Reductora (serigrafía en español)](../hardware/placas_individuales/DownConverter/fabricacion/imac_g3_down_converter_board_adapter_es_gerber.zip)
 - [Ver Esquema en PDF de la Placa Reductora](../originales/esquemas_pdf/down_converter_breakout_board_schematic.pdf)
 - [BOM interactiva de la Placa Reductora en español](../hardware/placas_individuales/DownConverter/ibom_es.html)
@@ -256,7 +256,7 @@ Los modelos STL de Rudy (https://reng.ca) en [`stl/rpi_mount/`](../stl/rpi_mount
 | Componente | Función | Enlace / Referencia |
 |:---|:---|:---|
 | **Convertidor HDMI a VGA** | Adaptador de vídeo para conectar la salida HDMI de la Pi al puerto VGA | [Adaptador HDMI a VGA](https://www.amazon.com/gp/product/B074SD9RTF/) |
-| **Fuente oficial Raspberry Pi 5** (opción F) | Alimenta la Pi de forma independiente; la opción A usa el +5 V de la placa reductora | [Alternativas de alimentación](guia_cableado_pi5.md#6-otras-formas-de-alimentar-la-pi-5) |
+| **Fuente oficial Raspberry Pi 5** (opción F) | Alimenta la Pi por USB-C (base de la guía); la opción A usa el +5 V de la placa reductora | [Alternativas de alimentación](guia_cableado_pi5.md#6-otras-formas-de-alimentar-la-pi-5) |
 | **Tarjeta de audio USB** (opcional) | Salida de audio y entrada para el micrófono del iMac | — |
 | **Amplificador de Audio Estéreo** | Módulo amplificador de clase D (tipo PAM8403) | [Amplificador PAM8403](https://www.amazon.com/gp/product/B00LODGV64/) |
 | **Aislador de Bucle de Masa** | Elimina ruidos y zumbidos parasitarios (*ground buzz*) en el audio | [Ground Loop Isolator](https://www.amazon.com/gp/product/B01L1NP7YI/) |

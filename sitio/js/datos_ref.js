@@ -3,7 +3,7 @@
 window.MB = window.MB || {};
 
 /* ---------- Configuración por defecto del plan ---------- */
-MB.DEF = { ruta: "indiv", alim: "A", uart: true, mic: false, ambar: false, fan: "no", jack: true, usbad: false, bezel: "imprimir" };
+MB.DEF = { ruta: "indiv", alim: "F", uart: true, mic: false, ambar: false, fan: "no", jack: true, usbad: false, bezel: "imprimir" };
 
 /* ---------- Asistente de plan ---------- */
 MB.PLAN = [
@@ -12,13 +12,13 @@ MB.PLAN = [
       { v: "indiv", t: "Placas individuales + cables", d: "Camino del proyecto original: cables punto a punto entre placas. Es el más probado.", rec: true },
       { v: "master", t: "Con el PCB master", d: "Una placa grande reemplaza casi todos los cables por pistas. Diseño nuevo: DRC limpio pero todavía sin fabricar ni probar en hardware." }
     ] },
-  { k: "alim", q: "¿Cómo vas a alimentar la Raspberry Pi 5?", ayuda: "Si dudas, deja la A: es la más simple y es la que usa el resto de la guía. Hay un asistente en «Herramientas → Alimentación Pi 5».",
+  { k: "alim", q: "¿Cómo vas a alimentar la Raspberry Pi 5?", ayuda: "Si dudas, deja la F: es la que usa el resto de la guía. Hay un asistente en «Herramientas → Alimentación Pi 5».",
     op: [
-      { v: "A", t: "A · GPIO desde el riel +5 V", d: "Sin módulos extra. La Pi enciende y se apaga con la CRT.", rec: true },
+      { v: "A", t: "A · GPIO desde el riel +5 V", d: "Sin módulos extra. La Pi enciende y se apaga con la CRT." },
       { v: "B", t: "B · Reductor desde +15 V standby", d: "La Pi puede quedar encendida con la CRT apagada. Requiere módulo DC-DC y medir antes." },
       { v: "C", t: "C · USB-C desde el riel +5 V", d: "Mismo riel que A, pero entra por el USB-C." },
       { v: "D", t: "D · Buck a USB-C desde +12 V", d: "Un módulo DC-DC genérico baja +12 V a 5 V." },
-      { v: "F", t: "F · Cargador oficial + botón sincronizado", d: "La más robusta: la Pi no depende del iMac y se apaga por software." }
+      { v: "F", t: "F · Fuente oficial por USB-C", d: "La base de la guía: la Pi no depende del iMac y se apaga por software.", rec: true }
     ] },
   { k: "uart", q: "¿Quieres ajustar la imagen desde la propia Pi (serial)?", ayuda: "Son 3 hilos y 2 resistencias. Sin esto necesitas un adaptador USB-serie aparte para calibrar la geometría de la CRT.",
     op: [
@@ -94,8 +94,8 @@ MB.CABLES = [
   { id: "c_pi5v", cat: "Energía DC", titulo: "+5 V a la Raspberry Pi 5", ruta: "indiv", si: { alim: ["A"] }, desde: "Placa Down Converter, J1-5 y J1-1", hacia: "Raspberry Pi 5, pines 2, 4 y 6 (GPIO)", cable: "18–20 AWG, lo más corto posible",
     filas: [["DC J1-5 +5 V", "Pi pin 2 y pin 4", "ideal: un cable a cada pin"], ["DC J1-1 GND", "Pi pin 6", ""]],
     notas: ["Riel conmutado: la Pi enciende y se apaga junto con la CRT.", "Por GPIO no hay negociación USB-PD. Agrega `usb_max_current_enable=1` solo si el riel entrega 5 A reales.", "Valida bajo carga: `vcgencmd get_throttled` debe devolver `0x0`."] },
-  { id: "c_pi5v_alt", cat: "Energía DC", titulo: "Alimentación alternativa de la Pi", ruta: "ambas", si: { alim: ["B", "C", "D", "F"] }, desde: "Según la opción elegida", hacia: "Raspberry Pi 5", cable: "Ver «Herramientas → Alimentación Pi 5»",
-    filas: [["Opción B", "DC J1-10 (+15 V standby) → módulo DC-DC → 5 V → Pi", ""], ["Opción C", "DC J1-5/J1-1 → USB-C (solo VBUS y GND)", ""], ["Opción D", "DC J1-3/4 (+12 V) → buck → USB-C", ""], ["Opción F", "Cargador oficial a la pared; botón en paralelo al header J2 de la Pi", ""]],
+  { id: "c_pi5v_alt", cat: "Energía DC", titulo: "Alimentación de la Pi", ruta: "ambas", si: { alim: ["B", "C", "D", "F"] }, desde: "Según la opción elegida", hacia: "Raspberry Pi 5", cable: "Ver «Herramientas → Alimentación Pi 5»",
+    filas: [["Opción B", "DC J1-10 (+15 V standby) → módulo DC-DC → 5 V → Pi", ""], ["Opción C", "DC J1-5/J1-1 → USB-C (solo VBUS y GND)", ""], ["Opción D", "DC J1-3/4 (+12 V) → buck → USB-C", ""], ["Opción F", "Fuente oficial de la Pi 5 por USB-C, con el cable entrando al iMac", ""]],
     notas: ["No conectes también el +5 V por GPIO: **nunca dos fuentes a la vez** sobre la Pi.", "Detalle de cada opción en la herramienta de alimentación."] },
 
   /* --- Ambas rutas --- */
@@ -133,7 +133,7 @@ MB.CABLES = [
     notas: ["El PAM8403 (módulo) va montado sobre el master: sus +5 V, GND y salidas a parlantes ya están ruteadas."] },
   { id: "m_gpio", cat: "Datos", titulo: "GPIO de la Pi ↔ J_PI_GPIO", ruta: "master", desde: "Raspberry Pi 5, fila par de pines 2–16", hacia: "Master, J_PI_GPIO (1×8)", cable: "8 hilos o conector Dupont 1×8",
     filas: [["pines 2 y 4", "+5 V", "alimentación de la Pi (opción A)"], ["pin 6", "GND", ""], ["pin 8 (GPIO14 TXD)", "SERIAL_RX", "a J20 J5-3"], ["pin 10 (GPIO15 RXD)", "PI_RXD", "desde J5-5 vía divisor"], ["pin 12", "sin conexión", ""], ["pin 14", "GND", "referencia del serial"], ["pin 16 (GPIO23)", "LED ámbar", "a J22 J2-5"]],
-    notas: ["El master asume la **opción A** (alimentación por GPIO). Con otra opción, no conectes los pines 2 y 4.", "Es la única conexión de datos y energía entre la Pi y el master."] }
+    notas: ["El master lleva +5 V a estos pines (opción A). Con la fuente oficial (opción F) **no conectes los pines 2 y 4**.", "Es la única conexión de datos y energía entre la Pi y el master."] }
 ];
 
 /* ---------- Pines ---------- */
@@ -161,13 +161,13 @@ MB.PINES = [
   { id: "j22mic", titulo: "Placa J22 · micrófono, J3 y jumpers", sub: "Solo si usas el micrófono del chasis con una tarjeta de sonido USB. Los pads están en la cara inferior.", cab: ["Modo o ref.", "Qué soldar o qué hace"],
     filas: [["Con circuito (electret)", "JP1 y JP2 pads 1–2"], ["Directo al equipo", "JP2 pads 2–3, JP1 abierto"], ["JP3", "solo para probar 5 V: no lo sueldes"], ["J3 punta", "señal del micrófono"], ["J3 anillo", "polarización (R3 2,2 kΩ, C1 1 µF)"], ["J3 manga", "GND"], ["J1 2×13", "header al arnés, cara inferior"]] },
   { id: "dcj1", titulo: "Placa Down Converter · J1, bornera de 10", sub: "Rieles de salida.", cab: ["Borne", "Riel", "Uso propuesto"],
-    filas: [["1", "GND", "Pi pin 6"], ["2", "GND", "amplificador"], ["3, 4", "+12 V", "libre"], ["5", "+5 V", "Pi pines 2 y 4"], ["6", "+5 V", "amplificador"], ["7, 8", "+3,3 V", "libre"], ["9", "+8 V standby, +12 V encendido", "libre"], ["10", "+15 V standby, +24 V encendido", "opción B de alimentación"]] },
+    filas: [["1", "GND", "libre (Pi en opción A)"], ["2", "GND", "amplificador"], ["3, 4", "+12 V", "libre"], ["5", "+5 V", "libre (Pi en opción A)"], ["6", "+5 V", "amplificador"], ["7, 8", "+3,3 V", "libre"], ["9", "+8 V standby, +12 V encendido", "libre"], ["10", "+15 V standby, +24 V encendido", "opción B de alimentación"]] },
   { id: "dcj2", titulo: "Placa Down Converter · J2, bornera de 4", sub: "En la serigrafía: +AC, −AC, PT, DCO.", cab: ["Borne", "Señal", "Conecta con"],
     filas: [["1", "DCO", "J20 J1-5"], ["2", "PT", "libre"], ["3", "−AC", "J22 J2-2"], ["4", "+AC", "J22 J2-1"]] },
   { id: "dcfan", titulo: "Placa Down Converter · ventilador", sub: "Header de 4 pines con PWM y tacómetro en puntos de prueba.", cab: ["Ref.", "Función"],
     filas: [["M1-1", "GND"], ["M1-2", "V ventilador (JP1)"], ["M1-3 / TP1", "tacómetro"], ["M1-4 / TP2", "PWM"], ["JP1", "puente a +5 V o a +12 V"]] },
   { id: "pi5", titulo: "Raspberry Pi 5 · GPIO y puertos usados", sub: "Propuesta para esta integración.", cab: ["Pin / puerto", "Función", "Conecta con"],
-    filas: [["2, 4", "+5 V", "DC J1-5"], ["6", "GND", "DC J1-1"], ["8 (GPIO14)", "TXD", "J20 J5-3 (opcional)"], ["10 (GPIO15)", "RXD", "divisor ← J20 J5-5 (opcional)"], ["14", "GND", "J20 J3-6 (opcional)"], ["16 (GPIO23)", "LED ámbar", "J22 J2-5 (opcional)"], ["micro-HDMI 0", "video y audio", "adaptador HDMI→VGA"], ["USB-A", "energía", "adaptador, si la pide"], ["USB-C", "libre", "la Pi se alimenta por GPIO"]] }
+    filas: [["8 (GPIO14)", "TXD", "J20 J5-3 (opcional)"], ["10 (GPIO15)", "RXD", "divisor ← J20 J5-5 (opcional)"], ["14", "GND", "J20 J3-6 (opcional)"], ["16 (GPIO23)", "LED ámbar", "J22 J2-5 (opcional)"], ["micro-HDMI 0", "video y audio", "adaptador HDMI→VGA"], ["USB-A", "energía", "adaptador, si la pide"], ["USB-C", "libre", "fuente oficial de la Pi 5"]] }
 ];
 
 /* ---------- Jumpers de soldadura ---------- */
@@ -190,9 +190,9 @@ MB.JUMPERS = [
 
 /* ---------- Alimentación de la Pi 5 ---------- */
 MB.ALIM = [
-  { id: "A", n: "GPIO directo desde +5 V conmutado", riel: "+5 V conmutado (down converter)", pd: "Sí", apaga: "Sí, de golpe", comp: "Baja", tag: "Por defecto",
+  { id: "A", n: "GPIO directo desde +5 V conmutado", riel: "+5 V conmutado (down converter)", pd: "Sí", apaga: "Sí, de golpe", comp: "Baja", tag: "Alternativa",
     txt: "DC J1-5 (+5 V) a los pines 2 y 4 de la Pi y DC J1-1 (GND) al pin 6. Sin módulos extra: la Pi enciende con la CRT. Apaga siempre con `sudo poweroff` y deja que la CRT se apague sola.",
-    pro: ["Sin módulos", "Es el método que usa el resto de la guía y el PCB master"], con: ["Pulsar el botón con la Pi encendida le corta la energía de golpe", "Sin negociación USB-PD: la Pi limita los puertos USB salvo `usb_max_current_enable=1`"] },
+    pro: ["Sin módulos", "Es como está ruteado el PCB master"], con: ["Pulsar el botón con la Pi encendida le corta la energía de golpe", "Sin negociación USB-PD: la Pi limita los puertos USB salvo `usb_max_current_enable=1`"] },
   { id: "B", n: "Reductor DC-DC desde +15 V standby", riel: "+15 V standby", pd: "Sí", apaga: "No", comp: "Media", tag: "",
     txt: "DC J1-10 → módulo DC-DC (por ejemplo XY-3606) → 5 V estables → Pi. La Pi puede quedar encendida con la CRT apagada.",
     pro: ["La Pi sigue viva con la CRT apagada"], con: ["La capacidad del standby es desconocida y la línea **sube a 24 V al encender**: verifica el rango de entrada del módulo y mide antes"] },
@@ -205,9 +205,9 @@ MB.ALIM = [
   { id: "E", n: "Módulo fuente PD", riel: "Cualquier riel DC", pd: "Normalmente sí", apaga: "Depende del riel", comp: "Alta", tag: "No recomendada",
     txt: "Un chip fuente PD real negocia con la Pi como un cargador, pero casi ningún módulo comercial implementa el perfil 5 V/5 A que pide la Pi 5. En la práctica sueles quedar en 5 V/3 A con el mismo aviso.",
     pro: ["Negociación PD real"], con: ["Muy poco común, mucho esfuerzo, poco beneficio"] },
-  { id: "F", n: "Cargador oficial independiente + botón sincronizado", riel: "Red eléctrica (independiente)", pd: "No", apaga: "No: apagado por software", comp: "Media", tag: "La más robusta",
-    txt: "El cargador oficial va a la pared. La Pi queda siempre alimentada; el botón del iMac enciende la CRT y, en paralelo, dispara el encendido/apagado por software de la Pi. Cablea un segundo hilo desde el contacto del botón (o J22 J2-4) a un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es pasivo: no interfiere con lo que lee el ATmega.",
-    pro: ["Sin cortes bruscos", "Alimentación completa, sin aviso de energía limitada"], con: ["Usa Raspberry Pi OS **Lite** para que un solo toque apague todo; en Desktop apagar pide un segundo toque", "El apagado de la CRT por falta de VSYNC sigue funcionando"] }
+  { id: "F", n: "Fuente oficial independiente por USB-C", riel: "Red eléctrica (independiente)", pd: "No", apaga: "No: apagado por software", comp: "Baja", tag: "Por defecto",
+    txt: "La fuente oficial alimenta la Pi por USB-C, sin cables a los pines 2 y 4. Se apaga con `sudo poweroff`; para volver a arrancar, desenchufa y enchufa la fuente. Opcional, solo si el botón ▶ del panel IO no está conectado (comparte línea con el frontal): cablea un segundo hilo desde el contacto del botón (o J22 J2-4) a un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es pasivo: no interfiere con lo que lee el ATmega.",
+    pro: ["Sin cortes bruscos", "Alimentación completa, sin aviso de energía limitada"], con: ["Necesita una segunda entrada de corriente dentro del iMac", "El apagado de la CRT por falta de VSYNC sigue funcionando"] }
 ];
 MB.ALIM_EVENTOS_F = [["1er toque, todo apagado", "enciende (secuencia normal del ATmega)", "J2 recibe el mismo toque → arranca"], ["2.º toque, todo encendido", "apaga la CRT de inmediato", "J2 pide apagado de software (sin corte brusco)"], ["Pi termina de apagarse", "sin cambios", "queda «apagada pero alimentada», lista para el próximo toque"]];
 
@@ -218,10 +218,10 @@ MB.SECUENCIA = [
   { t: "Relé y LED verde", x: "D7 activa el relé LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3." },
   { t: "DCO habilita energía", x: "La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3,3, +5 y +12 V." },
   { t: "Inicialización del IVAD", x: "500 ms después, el ATmega envía la secuencia I²C por D4 y D5 (chasis J20-1 y 2; direcciones 0x46 y 0x53) y carga los ajustes guardados." },
-  { t: "Arrancan la Pi y el amplificador", x: "El +5 V llega a los pines 2 y 4 de la Pi y al PAM8403. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos." },
+  { t: "Arrancan la Pi y el amplificador", x: "El +5 V llega al PAM8403; la Pi ya tiene energía de su fuente. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos." },
   { t: "Imagen", x: "HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC." },
   { t: "Sonido", x: "Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16)." },
-  { t: "Apagado", x: "Apaga la Pi con `sudo poweroff`. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. Si presionas el botón con la Pi encendida, le cortas la energía de golpe." }
+  { t: "Apagado", x: "Apaga la Pi con `sudo poweroff`. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente: para volver a arrancarla, desenchúfala y enchúfala." }
 ];
 
 /* ---------- Teclas de calibración ---------- */
@@ -294,7 +294,7 @@ MB.DIAG = [
     { t: "RGB cruzado o suelto", c: "Rojo/verde/azul = DB15-1/2/3 → chasis J20-17/15/13." },
     { t: "Retornos de masa", c: "Los GND de los coaxiales (J20-14, 16, 18) deben ir a GND. Revisa el cable VGA y la ferrita." }] },
   { id: "pi_throttle", s: "La Pi se reinicia, se congela o avisa de poca energía", causas: [
-    { t: "Caída de tensión en el riel", c: "Mide el +5 V **bajo carga** en los pines de la Pi, con MIN/MAX HOLD. No debe bajar de 4,75 V." },
+    { t: "Caída de tensión en el riel", c: "Con la fuente oficial (opción F) revisa la fuente y su cable. Con la opción A, mide el +5 V **bajo carga** en los pines de la Pi, con MIN/MAX HOLD. No debe bajar de 4,75 V." },
     { t: "Cables largos o finos", c: "Usa 18–20 AWG, lo más cortos posible, y un cable a cada pin de +5 V (2 y 4)." },
     { t: "Comprueba el estado", c: "`vcgencmd get_throttled` debe devolver `0x0` con CPU y USB bajo carga." },
     { t: "Aviso de energía limitada", c: "Es normal sin negociación PD. `usb_max_current_enable=1` solo si el riel entrega 5 A reales." }] },
@@ -350,7 +350,7 @@ MB.COMPRAS = [
     { id: "x10", t: "Cable 24–26 AWG (control y serial)", n: "" },
     { id: "x11", t: "Resistencias 1 kΩ y 2 kΩ (divisor del UART)", n: "Ya van soldadas en el master", si: { ruta: ["indiv"], uart: [true] } },
     { id: "x12", t: "Módulo DC-DC (buck) 5 V ≥ 3 A", n: "Opciones B o D", si: { alim: ["B", "D"] } },
-    { id: "x13", t: "Cargador oficial de la Pi 5 y pulsador para el header J2", n: "Opción F", si: { alim: ["F"] } },
+    { id: "x13", t: "Fuente oficial de la Raspberry Pi 5 (USB-C)", n: "Opción F", si: { alim: ["F"] } },
     { id: "x14", t: "Ventilador de 4 pines", n: "Elige 5 V o 12 V", si: { fan: ["5", "12"] } },
     { id: "x15", t: "Aislador de bucle de masa (opcional)", n: "Si hay zumbido" },
     { id: "x16", t: "Parlantes de reemplazo 1\" 4 Ω (opcional)", n: "Los originales miden 28 mm" }
