@@ -5,3 +5,4 @@ __MACOSX/
 *-bak
 *.lck
 __pycache__/
+graphify-out/

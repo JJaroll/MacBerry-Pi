@@ -100,6 +100,7 @@
       case "ok": return `<div class="okbox">${ico("check")}<div><strong>Así sabes que salió bien:</strong> ${fmt(b.x)}</div></div>`;
       case "fallo": return `<div class="failbox">${ico("warn")}<div><strong>Si no sale:</strong> ${fmt(b.x)}</div></div>`;
       case "enlaces": return `<div class="links">${b.i.map(([t, h, d]) => `<a href="${h}" ${h.startsWith("#") ? "" : 'target="_blank" rel="noopener noreferrer"'}>${ico(h.startsWith("#") ? "chev" : "ext")}<span><strong>${esc(t)}</strong>${d ? `<small>${esc(d)}</small>` : ""}</span></a>`).join("")}</div>`;
+      case "tabs": return `<div class="stabs"><div class="ptabs sub" role="tablist">${b.i.map((x, i) => `<button type="button" role="tab" data-a="stab" data-i="${i}" aria-selected="${i === 0}">${esc(x[0])}</button>`).join("")}</div>${b.i.map((x, i) => `<div class="spanel" role="tabpanel" ${i ? "hidden" : ""}>${x[1].map(blk).join("")}</div>`).join("")}</div>`;
       case "w": return A.W[b.w] ? A.W[b.w](b) : `<p class="muted">Widget «${esc(b.w)}» no disponible.</p>`;
       default: return "";
     }
@@ -149,6 +150,21 @@
       <button class="donebtn" type="button" data-a="hecho" data-id="${p.id}" aria-pressed="${d}"><span class="bx">${ico("check")}</span><span class="lb2">${d ? "Hecho" : "Marcar hecho"}</span></button></header>
       <div class="body">${p.b.map(blk).join("")}</div></article>`;
   }
+  const pasoSel = {};
+  function pasoActivo(f, ps) {
+    const r = location.hash.replace(/^#\/?/, "").split("/");
+    const pide = ps.find(p => p.id === r[2]);
+    const p = pide || ps.find(p => p.id === pasoSel[f.id]) || ps.find(p => !done(p.id)) || ps[0];
+    if (p) pasoSel[f.id] = p.id;
+    return p;
+  }
+  function tabsPasos(f, ps, act) {
+    return `<nav class="ptabs" id="ptabs" aria-label="Pasos de la fase">${ps.map(p => `<a href="#/fase/${f.id}/${p.id}" data-paso="${p.id}" class="${done(p.id) ? "done" : ""}" ${p === act ? 'aria-current="step"' : ""}><b>${p.id}</b><span>${esc(p.t)}</span></a>`).join("")}</nav>`;
+  }
+  function pasoNav(f, ps, act) {
+    const i = ps.indexOf(act), a = ps[i - 1], b = ps[i + 1];
+    return `<div class="pnav paso">${a ? `<a class="btn" href="#/fase/${f.id}/${a.id}">${ico("back")} Paso ${a.id}</a>` : "<span></span>"}${b ? `<a class="btn p" href="#/fase/${f.id}/${b.id}">Paso ${b.id} ${ico("chev")}</a>` : "<span></span>"}</div>`;
+  }
   function fase(n) {
     const f = M.FASES[n]; if (!f) return `<p>Fase no encontrada. <a href="#/">Volver al inicio</a></p>`;
     const ps = pasosVis(f), ocultos = f.pasos.length - f.pasos.filter(p => ok(p.si)).length;
@@ -160,7 +176,8 @@
       if (n >= 1 && !seguridadOk()) h += `<div class="glass-card gate">${ico("bolt")}<div style="flex:1"><strong>Aún no confirmas la lista de seguridad.</strong><br><span class="muted">El CRT puede retener alto voltaje. Léela y confírmala antes de continuar.</span></div><a class="btn p" href="#/fase/0/0.2">Ir a seguridad</a></div>`;
       if (ocultos && !S.verTodo) h += `<div class="hid">${ico("eye")} ${ocultos} paso(s) oculto(s) porque no aplican a tu plan. <button class="btn sm" data-a="vertodo" type="button">Mostrar todos</button></div>`;
       if (S.verTodo) h += `<div class="hid">${ico("eye")} Mostrando todos los pasos, también los que no aplican a tu plan. <button class="btn sm" data-a="vertodo" type="button">Ocultar los que no aplican</button></div>`;
-      h += ps.map(p => stepCard(f, p)).join("");
+      const act = pasoActivo(f, ps);
+      if (act) h += tabsPasos(f, ps, act) + stepCard(f, act) + pasoNav(f, ps, act);
     }
     h += `<div class="pnav">${prev ? `<a class="btn" href="#/fase/${prev.id}">${ico("back")} ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a class="btn p" href="#/fase/${next.id}">${esc(next.t)} ${ico("chev")}</a>` : `<a class="btn p" href="#/">Volver al inicio</a>`}</div>`;
     return h;
@@ -186,7 +203,7 @@
   const COL = ["blue", "green", "purple", "orange", "pink", "yellow"];
   function topHtml() {
     const dark = document.documentElement.getAttribute("data-theme") !== "light";
-    return `<button class="btn ic menu-btn" type="button" data-a="menu" aria-label="Abrir menú">${ico("menu")}</button>
+    return `<button class="btn ic menu-btn" type="button" data-a="menu" aria-label="Mostrar u ocultar el menú" title="Mostrar u ocultar el menú">${ico("menu")}</button>
       <button class="btn srch" type="button" data-a="buscar">${ico("search")}<span>Buscar en la guía…</span><kbd>/</kbd></button><span class="grow"></span>
       <div class="swatches" role="group" aria-label="Color de acento">${COL.map(c => `<button class="sw" type="button" data-a="color" data-v="${c}" data-color="${c}" style="background:var(--accent)" aria-pressed="${S.color === c}" aria-label="Acento ${c}"></button>`).join("")}</div>
       <button class="btn ic" type="button" data-a="tema" aria-label="Cambiar tema claro u oscuro">${ico(dark ? "sun" : "moon")}</button>
@@ -196,6 +213,7 @@
     return `<footer class="pie"><div>Basado en el proyecto original <a href="https://github.com/qbancoffee/imac_g3_ivad_board_init" target="_blank" rel="noopener noreferrer">qbancoffee/imac_g3_ivad_board_init</a> (LGPL-3.0). Bisel interior de <a href="https://github.com/anthony-bernaert/imac-g3-screen-bezel" target="_blank" rel="noopener noreferrer">Anthony Bernaert</a> (CC BY-NC 4.0, solo uso no comercial).</div>
       <div>Traducción, pines verificados, PCB master y esta guía: <a href="https://jjaroll.dev" target="_blank" rel="noopener noreferrer">JJaroll.dev</a>, con ayuda de Claude (Anthropic). Hazlo bajo tu propia responsabilidad: el CRT puede retener alto voltaje.</div></footer>`;
   }
+  function aplicarMenu() { document.body.classList.toggle("nav-col", !!S.colapsado); }
   function applyTheme() {
     const d = document.documentElement;
     const th = S.tema || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
@@ -216,9 +234,11 @@
     const key = r.slice(0, 2).join("/");
     if (A.after) A.after();
     if (keepScroll === true) window.scrollTo(0, y);
-    else if (r[0] === "fase" && r[2]) { const el = document.getElementById("paso-" + r[2]); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("flash"); } }
+    else if (r[0] === "fase" && r[2]) { const el = $("#ptabs"); if (el) el.scrollIntoView({ block: "start" }); }
     else if (key !== last) window.scrollTo(0, 0);
     last = key;
+    const cur = $("#ptabs a[aria-current]");
+    if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 40;
     document.title = (r[0] === "fase" && M.FASES[+r[1]] ? M.FASES[+r[1]].t + " · " : r[0] === "t" ? ((TOOLS.find(x => x.id === r[1]) || {}).t || "") + " · " : "") + "MacBerry Pi G3";
     document.body.classList.remove("nav-open");
   }
@@ -252,6 +272,7 @@
   /* Búsqueda */
   let idx = null;
   function textoBloque(b) {
+    if (b.t === "tabs") return b.i.map(x => x[0] + " " + x[1].map(textoBloque).join(" ")).join(" ");
     switch (b.t) { case "h": case "p": case "aviso": case "ok": case "fallo": return b.x; case "lista": case "num": return b.i.join(" "); case "tabla": return b.f.map(r => r.join(" ")).join(" "); case "chk": return b.tit + " " + b.i.map(x => x[1]).join(" "); case "cod": return b.x; case "img": return b.a + " " + (b.p || ""); case "enlaces": return b.i.map(x => x[0] + " " + (x[2] || "")).join(" "); default: return ""; }
   }
   function buildIdx() {
@@ -295,14 +316,25 @@
     const a = el.dataset.a;
     if (a !== "term") closePop();
     switch (a) {
-      case "menu": document.body.classList.toggle("nav-open"); break;
+      case "menu":
+        if (window.matchMedia("(max-width: 960px)").matches) document.body.classList.toggle("nav-open");
+        else { S.colapsado = !S.colapsado; save(); aplicarMenu(); window.dispatchEvent(new Event("resize")); }
+        break;
       case "scrim": document.body.classList.remove("nav-open"); break;
       case "tema": S.tema = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"; save(); applyTheme(); $("#top").innerHTML = topHtml(); break;
       case "color": S.color = el.dataset.v; save(); applyTheme(); $$(".sw").forEach(s => s.setAttribute("aria-pressed", s.dataset.v === S.color)); break;
+      case "stab": {
+        const box = el.closest(".stabs"), i = +el.dataset.i;
+        $$(":scope > .ptabs > button", box).forEach((x, k) => x.setAttribute("aria-selected", k === i));
+        $$(":scope > .spanel", box).forEach((x, k) => x.hidden = k !== i);
+        if (A.after) A.after();
+        window.dispatchEvent(new Event("resize"));
+        break;
+      }
       case "imprimir": window.print(); break;
       case "buscar": openSearch(); break;
       case "closesearch": closeSearch(); break;
-      case "hecho": { const id = el.dataset.id; S.h["s:" + id] = !S.h["s:" + id]; save(); syncStep(el.closest(".step")); A.refreshNav(); break; }
+      case "hecho": { const id = el.dataset.id; S.h["s:" + id] = !S.h["s:" + id]; save(); syncStep(el.closest(".step")); A.refreshNav(); const tb = $(`#ptabs [data-paso="${id}"]`); if (tb) tb.classList.toggle("done", !!S.h["s:" + id]); break; }
       case "vertodo": S.verTodo = !S.verTodo; save(); render(true); break;
       case "reset": if (confirm("¿Borrar todo tu progreso y tus respuestas del plan en este navegador?")) { S.h = {}; S.cfg = Object.assign({}, M.DEF); S.planPaso = 0; S.planOk = false; S.jmp = {}; S.med = {}; S.alimQ = []; S.verTodo = false; save(); location.hash = "#/"; render(); } break;
       case "copy": { const pre = $("pre", el.closest(".cod")); copyText(pre.textContent).then(k => { toast(k ? "Copiado al portapapeles" : "No se pudo copiar: selecciona el texto"); }); break; }
@@ -340,7 +372,7 @@
 
   /* ---------------- Inicio ---------------- */
   function boot() {
-    applyTheme();
+    applyTheme(); aplicarMenu();
     document.body.insertAdjacentHTML("afterbegin", `<div class="app"><aside class="side" id="side" aria-label="Navegación"></aside><div class="main"><div class="top" id="top"></div><main class="content" id="content" tabindex="-1"></main></div></div><div class="scrim" data-a="scrim"></div>`);
     render();
   }

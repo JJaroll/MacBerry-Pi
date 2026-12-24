@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "instalar-macberrypi"
+version = "1.0.1"
+description = "Programa y verifica el ATmega328P-PU de la placa J20 (MacBerry Pi G3) con un Arduino como programador ISP"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+instalar-macberrypi = "instalar_macberrypi:main"
+
+[tool.setuptools]
+py-modules = ["instalar_macberrypi"]

@@ -139,26 +139,25 @@ MB.FASES = [
     { t: "lista", i: ["Orden clásico: componentes bajos primero (resistencias, diodos), luego zócalos, condensadores, cristal, headers y por último conectores y borneras.", "Los **headers de enchufe al arnés** (J2 en la J20, J1 en la J22) se sueldan por la **cara inferior**.", "Respeta la polaridad: condensador electrolítico, diodos (banda) y muesca de los chips.", "Abre el **iBOM** de la placa: te muestra dónde va cada componente y puedes ir marcando lo soldado."] },
     { t: "w", w: "ibom_links" },
     { t: "aviso", n: "consejo", x: "Usa zócalos para el ATmega328P y el relé LCC110. No metas los chips hasta terminar y revisar las soldaduras." },
-    { t: "w", w: "visor3d_link" }
+    { t: "w", w: "visor3d_link" },
+    { t: "aviso", n: "consejo", x: "**Cautín:** 320 a 350 °C con estaño con plomo. Los pads unidos a GND disipan calor: dales 1 o 2 segundos más." },
+    { t: "aviso", n: "peligro", x: "El CRT puede recargarse aun desconectado: vuelve a descargar el ánodo antes de meter las manos. La J22 lleva 24 V AC hacia el Down Converter." }
   ] },
   { id: "4.2", t: "Placa J20 (video y cerebro)", b: [
-    { t: "imgs", i: [["sitio/img/placa_j20_sup.png", "Cara superior de la J20"], ["sitio/img/placa_j20_inf.png", "Cara inferior de la J20: header J2 y jumpers"]] },
-    { t: "tabla", c: ["Ref.", "Componente"], f: [["R1, R2, R3", "10 kΩ"], ["R4", "220 Ω"], ["D1, D2", "1N5819 Schottky"], ["U1", "ATmega328P-PU (DIP-28) en zócalo"], ["U2", "Relé LCC110 (DIP-8) en zócalo"], ["C1, C2", "22 pF"], ["Y1", "Cristal 16 MHz HC49"], ["C3", "470 µF electrolítico"], ["J1", "Bornera de 6"], ["J3, J5", "Headers 2×3"], ["J4", "DB15 HD hembra, ángulo recto"], ["J2", "Header 2×10 (TSW-110-23-G-D), **cara inferior**"]] },
+    { t: "tabs", i: [["Montaje paso a paso", [{ t: "w", w: "mod", m: "ens", v: "board:J20" }]], ["Componentes y pines", [{ t: "w", w: "mod", m: "ens", v: "list:J20" }]]] },
     { t: "img", s: MB.img("J20_board_installed.jpg"), a: "Placa J20 instalada en el chasis", p: "Una placa J20 instalada en el chasis (proyecto original, Rev 2)." },
     { t: "p", x: "**Jumpers de la J20:** suelda JP1 y JP2 (EDID) y **JP3 (obligatorio)**. Te los explico con dibujos aquí:" },
     { t: "w", w: "jumpers", f: "J20" },
     { t: "chk", id: "j20s", tit: "J20 soldada", i: [["j20a", "Resistencias y diodos soldados (banda del diodo según la serigrafía)."], ["j20b", "Zócalos, condensadores y cristal soldados; C3 con la polaridad correcta."], ["j20c", "Bornera J1, headers J3 y J5 y el DB15 (J4) soldados."], ["j20d", "Header J2 soldado por la cara inferior."], ["j20e", "JP3 soldado (y JP1/JP2 si quieres EDID)."], ["j20f", "Revisé puentes de estaño y no hay corto entre +5 V y GND."]] }
   ] },
   { id: "4.3", t: "Placa J22 (frontal y audio)", b: [
-    { t: "imgs", i: [["sitio/img/placa_j22_sup.png", "Cara superior de la J22"], ["sitio/img/placa_j22_inf.png", "Cara inferior de la J22: header J1 y jumpers del micrófono"]] },
-    { t: "tabla", c: ["Ref.", "Componente"], f: [["R1, R2", "220 Ω (limitan los LEDs)"], ["J4", "Header 2×3 (audífonos)"], ["J2", "Bornera de 10"], ["J1", "Header 2×13 (929665-02-13-I), **cara inferior**"], ["C1, R3, J3, micrófono", "1 µF, 2,2 kΩ, jack 3,5 mm y electret AOM-5024L-HD-R: **solo con micrófono**"]] },
+    { t: "tabs", i: [["Montaje paso a paso", [{ t: "w", w: "mod", m: "ens", v: "board:J22" }]], ["Componentes y pines", [{ t: "w", w: "mod", m: "ens", v: "list:J22" }]]] },
     { t: "img", s: MB.img("J22_board_installed.jpg"), a: "Placa J22 instalada", p: "Placa J22 instalada (proyecto original)." },
     { t: "w", w: "jumpers", f: "J22" },
     { t: "chk", id: "j22s", tit: "J22 soldada", i: [["j22a", "Resistencias, headers y bornera soldados."], ["j22b", "Header J1 soldado por la cara inferior."], ["j22c", "Micrófono y jumpers según tu plan (o sin montar)."], ["j22d", "Sin puentes de estaño ni cortos."]] }
   ] },
   { id: "4.4", t: "Placa Down Converter", b: [
-    { t: "imgs", i: [["sitio/img/placa_dc_sup.png", "Cara superior del Down Converter"], ["sitio/img/placa_dc_inf.png", "Cara inferior del Down Converter"]] },
-    { t: "tabla", c: ["Ref.", "Componente"], f: [["J7", "Molex Micro-Fit 43045-2400, 24 pines, ángulo recto (header de PCB)"], ["J1", "Bornera de 10"], ["J2", "Bornera de 4"], ["M1", "Header de 4 pines para ventilador (opcional)"]] },
+    { t: "tabs", i: [["Montaje paso a paso", [{ t: "w", w: "mod", m: "ens", v: "board:DC" }]], ["Componentes y pines", [{ t: "w", w: "mod", m: "ens", v: "list:DC" }]]] },
     { t: "img", s: MB.img("down_converter_breakout_board.jpg"), a: "Placa down converter breakout", p: "La placa breakout real (proyecto original). Las borneras verdes de la izquierda y arriba son J2 y J1." },
     { t: "aviso", n: "aviso", x: "J7 es el **header de PCB** 43045-2400, no la carcasa 43020. Si compras la equivocada no encajará." },
     { t: "w", w: "jumpers", f: "Down Converter" },
@@ -171,6 +170,8 @@ MB.FASES = [
     { t: "chk", id: "ms", tit: "Master montado", i: [["ms1", "Resistencias SMD del divisor soldadas."], ["ms2", "Terminales y headers soldados, dentro del contorno."], ["ms3", "Módulo PAM8403 montado en U_AMP, con sus pines orientados según la serigrafía."], ["ms4", "Continuidad de GND en los tornillos de la base."]] }
   ] },
   { id: "4.6", t: "Revisión final de las soldaduras", b: [
+    { t: "p", x: "Compara la orientación de cada componente en 3D:" },
+    { t: "w", w: "mod", m: "atm", v: "orient" },
     { t: "chk", id: "revsol", tit: "Antes de seguir", i: [["rs1", "Inspeccioné todas las soldaduras con lupa: sin puentes ni soldaduras frías."], ["rs2", "Con el multímetro en continuidad: sin pitido entre +5 V y GND en las borneras."], ["rs3", "Los tornillos de montaje de cada placa tienen continuidad a GND."], ["rs4", "Limpié el flux con alcohol isopropílico."]] }
   ] }
 ] },
@@ -200,9 +201,21 @@ MB.FASES = [
     { t: "aviso", n: "peligro", x: "El diagrama **no conecta 5 V**: la J20 se alimenta del 5 V trickle, con la placa instalada en el iMac **enchufado a la red**. Eso te obliga a trabajar junto a la placa analógica con red conectada. Si no te sientes cómodo, usa el método 1." },
     { t: "p", x: "En el IDE: Herramientas → Programador → «Arduino as ISP» y usa «Subir con programador»." }
   ] },
+  { id: "5.6", t: "Método 3: protoboard e instalador automático", b: [
+    { t: "p", x: "Sin Arduino IDE: un Arduino hace de programador y un solo comando aplica los buffers de 128 bytes, compila, graba y **vuelve a leer el chip**. Necesitas Python 3.8 o superior e internet la primera vez." },
+    { t: "tabs", i: [
+      ["Montaje en protoboard", [{ t: "w", w: "mod", m: "atm", v: "montaje" }]],
+      ["Instalador automático", [
+      { t: "cod", l: "bash", x: "cd utilidades/instalar_macberrypi\npython3 instalar_macberrypi.py                # en Windows: python\npython3 instalar_macberrypi.py --solo-comprobar", c: "Desde la raíz del repositorio" },
+      { t: "enlaces", i: [["Instalador (instalar_macberrypi.py)", "utilidades/instalar_macberrypi/instalar_macberrypi.py", "Versión 1.0.1."], ["pyproject.toml", "utilidades/instalar_macberrypi/pyproject.toml", "Para instalarlo con pip."]] },
+        { t: "w", w: "mod", m: "atm", v: "instalador" }]],
+      ["Cristal de 16 MHz", [{ t: "w", w: "mod", m: "atm", v: "cristal" }]]
+    ] }
+  ] },
   { id: "5.5", t: "Comprueba la grabación", b: [
     { t: "p", x: "La prueba definitiva es la fase 8: al pulsar el botón, la CRT debe encender y el LED verde iluminarse. Antes de instalar:" },
-    { t: "chk", id: "prog", tit: "Programación", i: [["pg1", "Edité Wire.h y twi.h (128 bytes) antes de compilar."], ["pg2", "El sketch compiló sin errores con SoftwareWire y EEPROMWearLevel."], ["pg3", "Grabé el chip (método 1 o 2) y lo coloqué en U1 con la muesca bien orientada."]] }
+    { t: "chk", id: "prog", tit: "Programación", i: [["pg1", "Edité Wire.h y twi.h (128 bytes) antes de compilar."], ["pg2", "El sketch compiló sin errores con SoftwareWire y EEPROMWearLevel."], ["pg3", "Grabé el chip (método 1 o 2) y lo coloqué en U1 con la muesca bien orientada."]] },
+    { t: "w", w: "mod", m: "atm", v: "fallos" }
   ] }
 ] },
 
@@ -249,23 +262,36 @@ MB.FASES = [
   ] },
   { id: "7.2", t: "El cableado de tu montaje", b: [
     { t: "p", x: "Estas son las conexiones que corresponden a tu plan. Marca cada una al terminarla; abre la tarjeta para ver pines y notas." },
-    { t: "w", w: "cables" },
-    { t: "img", s: MB.img("basic_wiring.png"), a: "Diagrama general de cableado básico", p: "Diagrama general de cableado del proyecto original." }
+    { t: "tabs", i: [
+      ["Tu montaje", [{ t: "w", w: "cables" }]],
+      ["Cable de cobre por tramo", [{ t: "w", w: "mod", m: "cab", v: "cab" }]]
+    ] }
   ] },
   { id: "7.3", t: "Mira el mapa de cableado", b: [
-    { t: "p", x: "El visor interactivo muestra el mismo cableado sobre las placas." },
-    { t: "w", w: "visor_cableado" }
+    { t: "p", x: "Toca un cable o una placa para ver pines, calibre y precauciones. En «Encendido» sigues la señal paso a paso." },
+    { t: "tabs", i: [
+      ["Mapa", [{ t: "w", w: "mod", m: "cab", v: "map" }]],
+      ["3D", [{ t: "w", w: "mod", m: "cab", v: "d3" }]],
+      ["Pines", [{ t: "w", w: "mod", m: "cab", v: "pins" }]],
+      ["Pi 5", [{ t: "w", w: "mod", m: "cab", v: "pi" }]]
+    ] }
   ] },
   { id: "7.4", t: "Alimentación de la Pi", b: [
     { t: "p", x: "Tu opción actual aparece resaltada. Si dudas, cámbiala aquí." },
-    { t: "w", w: "alim" }
+    { t: "w", w: "alim" },
+    { t: "aviso", n: "aviso", x: "Con la fuente oficial de la Pi 5 (opción F) **no conectes** además el +5 V del Down Converter a los pines GPIO." },
+    { t: "w", w: "mod", m: "cab", v: "power" }
   ] },
   { id: "7.5", t: "Audio", b: [
     { t: "lista", i: ["El adaptador entrega audio por su jack (o por un extractor HDMI).", "El **PAM8403** amplifica y sus salidas van a los parlantes originales por la J22.", "Las salidas del PAM8403 son BTL: **ningún «−» va a GND**.", "Si escuchas zumbido, une el GND de entrada y el del amplificador en un solo punto."] },
-    { t: "img", s: MB.img("raspberry_pi_wiring.png"), a: "Esquema de cableado de la Pi (Pi 4, proyecto original)", p: "Esquema original con Pi 4 (I²C directo). En esta guía el ATmega de la J20 hace la inicialización, así que **no** conectes el I²C de la Pi al cable J20." }
+    { t: "w", w: "mod", m: "ens", v: "audio" }
   ] },
   { id: "7.6", t: "Revisión antes de energizar", b: [
     { t: "chk", id: "antes", tit: "Antes de enchufar el iMac", i: [["an1", "ATmega programado con imacG3IvadInit (buffers a 128) y bien orientado en su zócalo."], ["an2", "Headers J2 de la J20 y J1 de la J22 soldados por la cara inferior y enchufados."], ["an3", "JP3 soldado en la J20 (apagado automático por VSYNC). En la J22, JP3 sin soldar."], ["an4", "Tornillos de montaje de las tres placas con continuidad a GND del chasis."], ["an5", "Sin corto entre +5 V y GND en la bornera J1 de la placa DC."], ["an6", "Salidas del amplificador cableadas sin unir ningún «−» a GND."], ["an7", "La Pi **no** está conectada todavía a los rieles."]] }
+  ] },
+  { id: "7.7", t: "Opcional: botones del panel IO", b: [
+    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado** y el programa de la Pi para el segundo botón todavía no existe. Mide el conector P3 con el multímetro antes de soldar." },
+    { t: "w", w: "mod", m: "bot", v: "all" }
   ] }
 ] },
 
