@@ -784,7 +784,7 @@ arecord -D plughw:1,0 -f cd -d 5 prueba.wav && aplay prueba.wav
 
 ## 8. Botones de la placa IO (diseño propuesto)
 
-> ⚠️ **Sin probar.** El botón ▶ funciona con el firmware actual; el segundo botón necesita un programa en la Pi que todavía no está escrito.
+> ⚠️ **Sin probar en hardware.** El botón ▶ funciona con el firmware actual (el ATmega no necesita código nuevo). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io), probado solo con un ATmega simulado.
 
 La placa pequeña de botones del panel IO se conecta por P3 (4 pines; el orden no está documentado, mídelo con continuidad antes de soldar).
 
@@ -795,9 +795,9 @@ La placa pequeña de botones del panel IO se conecta por P3 (4 pines; el orden n
 | Botón 2 | Pi pin 11 (GPIO17) | Pull-up interno de la Pi |
 | Pi pin 9 (GND) | J20 J3-6 | Tierra común |
 | Pi pin 8 (GPIO14 TXD) | J20 J5-3 | Directo |
-| J20 J5-5 (TX) | divisor → Pi pin 10 (GPIO15 RXD) | 2,2 kΩ en serie y 3,3 kΩ a GND (también sirve el de 1 kΩ / 2 kΩ) |
+| J20 J5-5 (TX) | divisor → Pi pin 10 (GPIO15 RXD) | 2,2 kΩ en serie y 2,2 kΩ a GND (≈2,5 V) |
 
-Gestos propuestos:
+Gestos:
 
 | Botón y gesto | Acción | Quién |
 |---|---|---|
@@ -805,13 +805,14 @@ Gestos propuestos:
 | ▶ dos veces, con pausa | Re-init completo | ATmega |
 | Botón 2 corto | Siguiente preset | Pi |
 | Botón 2 largo (1 s) | Modo ajuste | Pi |
-| En ajuste: corto / doble | +1 / −1 del parámetro | Pi |
-| En ajuste: largo | Siguiente parámetro | Pi |
+| En ajuste: toque / doble toque | +1 / −1 del parámetro | Pi |
+| En ajuste: 1 a 3 s y soltar | Siguiente parámetro | Pi |
 | En ajuste: 3 s | Guarda el preset y sale | Pi |
 
 - No cablees el botón al header J2 de la Pi (opcional de la opción F): ▶ controla solo la CRT. La Pi se apaga con `sudo poweroff`.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
+- Instalación del programa: [`utilidades/botones_io/LEEME.md`](../utilidades/botones_io/LEEME.md).
 
 ## 9. Programar el ATmega
 

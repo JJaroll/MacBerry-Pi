@@ -1,0 +1,11 @@
+[Unit]
+Description=Botón 2 del panel IO (presets de la CRT)
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/macberry/macberry_botones.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

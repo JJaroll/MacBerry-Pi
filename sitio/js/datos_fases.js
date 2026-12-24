@@ -290,8 +290,12 @@ MB.FASES = [
     { t: "chk", id: "antes", tit: "Antes de enchufar el iMac", i: [["an1", "ATmega programado con imacG3IvadInit (buffers a 128) y bien orientado en su zócalo."], ["an2", "Headers J2 de la J20 y J1 de la J22 soldados por la cara inferior y enchufados."], ["an3", "JP3 soldado en la J20 (apagado automático por VSYNC). En la J22, JP3 sin soldar."], ["an4", "Tornillos de montaje de las tres placas con continuidad a GND del chasis."], ["an5", "Sin corto entre +5 V y GND en la bornera J1 de la placa DC."], ["an6", "Salidas del amplificador cableadas sin unir ningún «−» a GND."], ["an7", "La Pi **no** está conectada todavía a los rieles."]] }
   ] },
   { id: "7.7", t: "Opcional: botones del panel IO", b: [
-    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado** y el programa de la Pi para el segundo botón todavía no existe. Mide el conector P3 con el multímetro antes de soldar." },
-    { t: "w", w: "mod", m: "bot", v: "all" }
+    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. El ATmega no necesita código nuevo; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
+    { t: "w", w: "mod", m: "bot", v: "all" },
+    { t: "h", x: "Instalar el programa en la Pi" },
+    { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. Si tu Pi aún no tiene sistema, completa antes la fase 9." },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install python3-serial python3-gpiozero libnotify-bin\nmkdir -p ~/macberry ~/.config/systemd/user\nbase=https://raw.githubusercontent.com/JJaroll/MacBerry-Pi/master/utilidades/botones_io\ncurl -fL $base/macberry_botones.py -o ~/macberry/macberry_botones.py\ncurl -fL $base/macberry-botones.service -o ~/.config/systemd/user/macberry-botones.service\necho \"dtparam=uart0=on\" | sudo tee -a /boot/firmware/config.txt\nsudo sed -i 's/console=serial0,[0-9]* //' /boot/firmware/cmdline.txt\nsystemctl --user enable macberry-botones\nsudo reboot" },
+    { t: "ok", x: "Con la CRT encendida, una pulsación corta del botón 2 muestra «Preset: Juegos». Si no, revisa `systemctl --user status macberry-botones`." }
   ] }
 ] },
 
