@@ -1,0 +1,10 @@
+[Unit]
+Description=Botón frontal: apaga la Raspberry Pi con una pulsación
+
+[Service]
+ExecStart=/usr/bin/python3 -u /usr/local/lib/macberry/macberry_poder.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

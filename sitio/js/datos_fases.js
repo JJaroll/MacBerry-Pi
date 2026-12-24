@@ -293,8 +293,8 @@ MB.FASES = [
     { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. El ATmega no necesita código nuevo; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
     { t: "w", w: "mod", m: "bot", v: "all" },
     { t: "h", x: "Instalar el programa en la Pi" },
-    { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. Si tu Pi aún no tiene sistema, completa antes la fase 9." },
-    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install python3-serial python3-gpiozero libnotify-bin\nmkdir -p ~/macberry ~/.config/systemd/user\nbase=https://raw.githubusercontent.com/JJaroll/MacBerry-Pi/master/utilidades/botones_io\ncurl -fL $base/macberry_botones.py -o ~/macberry/macberry_botones.py\ncurl -fL $base/macberry-botones.service -o ~/.config/systemd/user/macberry-botones.service\necho \"dtparam=uart0=on\" | sudo tee -a /boot/firmware/config.txt\nsudo sed -i 's/console=serial0,[0-9]* //' /boot/firmware/cmdline.txt\nsystemctl --user enable macberry-botones\nsudo reboot" },
+    { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. Con ▶ conectado, el botón frontal necesita los dos diodos del paso 9.7. Si tu Pi aún no tiene sistema, completa antes la fase 9." },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh io\nsudo reboot" },
     { t: "ok", x: "Con la CRT encendida, una pulsación corta del botón 2 muestra «Preset: Juegos». Si no, revisa `systemctl --user status macberry-botones`." }
   ] }
 ] },
@@ -321,7 +321,7 @@ MB.FASES = [
 { id: 9, ico: "9", t: "Configurar la Raspberry Pi 5", r: "Sistema operativo, modo de video, UART, audio y alimentación.", pasos: [
   { id: "9.1", t: "Instala el sistema", b: [
     { t: "num", i: ["Graba **Raspberry Pi OS** en la microSD con Raspberry Pi Imager. Activa SSH y la red en las opciones del Imager.", "Arranca la Pi con un **monitor normal** por micro-HDMI 0 y deja todo configurado antes de llevarla al iMac.", "Actualiza: `sudo apt update && sudo apt full-upgrade`."] },
-    { t: "aviso", n: "consejo", x: "Si usas el botón sincronizado opcional (paso 9.7), elige Raspberry Pi OS **Lite** para que un solo toque apague la Pi." }
+    { t: "aviso", n: "consejo", x: "El apagado con una sola pulsación del botón frontal (paso 9.7) funciona igual con escritorio o con Lite." }
   ] },
   { id: "9.2", t: "Fija el modo de video", b: [
     { t: "p", x: "Con la Pi 5 el modo se fija en `cmdline.txt` (las directivas `hdmi_*` antiguas se ignoran con [[KMS]]). El generador crea los textos a tu medida:" },
@@ -352,8 +352,14 @@ MB.FASES = [
     { t: "num", i: ["En el menú de sonido de Raspberry Pi OS, elige la salida **HDMI**.", "Prueba: `speaker-test -c2 -t wav` (debes oír izquierda y derecha).", "Sin sonido: alimenta el adaptador por USB (si la pide) y revisa el +5 V del amplificador."] },
     { t: "ok", x: "Audio en ambos parlantes, sin zumbido." }
   ] },
-  { id: "9.7", t: "Opcional: botón frontal sincronizado", si: { alim: "F" }, b: [
-    { t: "p", x: "**Omite este paso si conectas el botón ▶ del panel IO**: comparte línea con el frontal y apagaría la Pi al apagar la CRT. Cablea un segundo hilo desde el contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado va a GND. Es una conexión pasiva en paralelo." },
+  { id: "9.7", t: "Botón frontal: encender y apagar todo", si: { alim: "F" }, b: [
+    { t: "p", x: "Con un diodo, el botón frontal acciona a la vez la CRT y la Pi. Si además conectas el botón ▶ del panel IO (paso 7.7), se necesitan dos diodos para que ▶ controle solo la CRT. **No unas J2 directo con J20 J1-1**: ese punto está a 5 V." },
+    { t: "w", w: "mod", m: "fro", v: "all" },
+    { t: "h", x: "Instalar los programas en la Pi" },
+    { t: "p", x: "El ATmega no necesita código nuevo. El instalador configura la Pi para que espere el botón, se apague con una pulsación y toque un sonido al arrancar." },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh\nsudo reboot" },
+    { t: "ok", x: "Con todo apagado y el iMac enchufado, la Pi no arranca sola. Una pulsación del botón frontal enciende la CRT y arranca la Pi; otra apaga ambas." },
+    { t: "aviso", n: "info", x: "Los parlantes solo suenan con la CRT encendida, porque el amplificador se alimenta de los rieles." },
     { t: "tabla", c: ["Evento", "CRT", "Pi"], f: MB.ALIM_EVENTOS_F }
   ] },
   { id: "9.8", t: "Apagado correcto", b: [

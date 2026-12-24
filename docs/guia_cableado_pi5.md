@@ -256,7 +256,7 @@
 - **Hacia:** Raspberry Pi 5, puerto USB-C
 
 - No conectes nada a los pines 2 y 4; la bornera DC J1-5 queda libre.
-- La Pi no depende de la CRT: apágala con `sudo poweroff`. Para volver a arrancarla, desenchufa y enchufa su fuente (o usa su botón, si queda accesible).
+- La Pi no depende de la CRT: apágala con `sudo poweroff`. Para que el botón frontal la encienda y apague, ver la [opción F](#f--cargador-oficial-independiente--botón-sincronizado).
 - Valida bajo carga: `vcgencmd get_throttled` debe devolver `0x0`.
 
 #### Ajuste de imagen por serial (opcional) *(opcional)*
@@ -750,13 +750,13 @@ El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda 
 
 | Evento | Qué pasa con la CRT | Qué pasa con la Pi |
 |---|---|---|
-| 1er toque, todo apagado | enciende (secuencia normal del ATmega) | J2 recibe el mismo toque → arranca |
-| 2do toque, todo encendido | apaga la CRT de inmediato | J2 pide apagado de software (real, sin corte brusco) |
-| Pi termina de apagarse | sin cambios | queda "apagada pero alimentada", lista para el próximo toque |
+| 1.ª pulsación, todo apagado | enciende (secuencia normal del ATmega) | J2 la recibe a través del diodo → arranca |
+| 2.ª pulsación, todo encendido | apaga la CRT de inmediato | `macberry_poder.py` la apaga por software |
+| Pi termina de apagarse | sin cambios | queda "apagada pero alimentada", lista para la próxima pulsación |
 
-**Opcional, solo si no conectas el botón ▶ del panel IO** (comparte línea con el frontal): **cablea un segundo hilo** desde el mismo contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es una conexión pasiva en paralelo: no interfiere con lo que ya lee el ATmega.
+**Cableado:** une el botón frontal (J22 J2-4) con la señal del header J2 de la Pi 5 a través de un diodo Schottky (1N5819): ánodo en J2, barra hacia el botón. Si conectas el botón ▶ del panel IO, pon un segundo diodo entre J20 J1-1 (ánodo) y el botón frontal (barra). **No unas J2 directo con J1-1**: ese punto está a 5 V.
 
-**Usa Raspberry Pi OS Lite** si quieres que un solo toque apague todo de forma simétrica. En Desktop, apagar pide un segundo toque de confirmación (o ajusta `HandlePowerKey` en logind.conf, aunque no siempre se respeta del todo).
+**Programas:** [`utilidades/botones_io`](../utilidades/botones_io) (`instalar.sh`) hace que la Pi espere el botón al enchufarla, se apague con una pulsación y toque un sonido al arrancar. Sin probar en hardware.
 
 El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.
 
@@ -809,7 +809,7 @@ Gestos:
 | En ajuste: 1 a 3 s y soltar | Siguiente parámetro | Pi |
 | En ajuste: 3 s | Guarda el preset y sale | Pi |
 
-- No cablees el botón al header J2 de la Pi (opcional de la opción F): ▶ controla solo la CRT. La Pi se apaga con `sudo poweroff`.
+- El botón frontal va al header J2 de la Pi con dos diodos (ver opción F): así ▶ controla solo la CRT y el frontal, la CRT y la Pi.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
 - Instalación del programa: [`utilidades/botones_io/LEEME.md`](../utilidades/botones_io/LEEME.md).

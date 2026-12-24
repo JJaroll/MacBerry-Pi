@@ -529,7 +529,7 @@ const POWER_CARDS = [
      pwire(350,45,420,45,cvar(CATS.dc.color),"USB-C")+
      pbox(20,140,180,50,"Botón del iMac","J22 J2-4 → J20 J1-1 (como siempre)")+
      pbox(420,140,180,50,"Pi 5 — header J2","botón de encendido junto a la pila RTC",true)+
-     pwire(200,165,420,165,cvar(CATS.ctl.color),"toque a GND (nuevo)")+
+     pwire(200,165,420,165,cvar(CATS.ctl.color),"con diodo (paso 9.7)")+
      pwire(110,140,110,90,cvar(CATS.ctl.color),"")+
      pwire(110,90,420,50,cvar(CATS.ctl.color),"")
    )}
@@ -538,8 +538,8 @@ const POWER_CARDS = [
      ["2do toque, todo encendido","apaga la CRT de inmediato","J2 pide apagado de software (real, sin corte brusco)"],
      ["Pi termina de apagarse","sin cambios","queda \"apagada pero alimentada\", lista para el próximo toque"]
    ])}
-   <p class="muted"><strong>Cablea un segundo hilo</strong> desde el mismo contacto del botón (o desde J22 J2-4) hasta un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es una conexión pasiva en paralelo: no interfiere con lo que ya lee el ATmega.</p>
-   <p class="muted"><strong>Usa Raspberry Pi OS Lite</strong> si quieres que un solo toque apague todo de forma simétrica. En Desktop, apagar pide un segundo toque de confirmación (o ajusta <code>HandlePowerKey</code> en logind.conf, aunque no siempre se respeta del todo).</p>
+   <p class="muted"><strong>Une el botón frontal (J22 J2-4) al header J2 de la Pi 5 a través de un diodo Schottky</strong> (ánodo en J2, barra hacia el botón). No lo conectes directo: la J20 mantiene ese punto a 5 V. Detalle y programas en el paso 9.7.</p>
+   <p class="muted">Con <code>utilidades/botones_io/instalar.sh</code>, una sola pulsación apaga la Pi, con escritorio o con Lite.</p>
    <p class="muted">El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.</p>`}
 ];
 

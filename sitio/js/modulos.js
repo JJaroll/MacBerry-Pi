@@ -4,7 +4,7 @@
   const A = window.MBA, W = A.W, cache = new Map(), libs = {};
   const BASE = "sitio/js/mod/";
   const THREE = ["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"];
-  const NEEDS = { atm: THREE, cab: THREE, bot: THREE };
+  const NEEDS = { atm: THREE, cab: THREE, bot: THREE, fro: THREE };
   const load = src => libs[src] || (libs[src] = new Promise((ok, no) => {
     const s = document.createElement("script"); s.src = src; s.async = false;
     s.onload = ok; s.onerror = () => { delete libs[src]; s.remove(); no(new Error(src)); }; document.head.appendChild(s);

@@ -1,0 +1,12 @@
+[Unit]
+Description=Sonido de arranque de MacBerry Pi
+After=pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/pw-play %h/macberry/arranque.wav
+
+[Install]
+WantedBy=default.target

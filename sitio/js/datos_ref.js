@@ -206,10 +206,10 @@ MB.ALIM = [
     txt: "Un chip fuente PD real negocia con la Pi como un cargador, pero casi ningún módulo comercial implementa el perfil 5 V/5 A que pide la Pi 5. En la práctica sueles quedar en 5 V/3 A con el mismo aviso.",
     pro: ["Negociación PD real"], con: ["Muy poco común, mucho esfuerzo, poco beneficio"] },
   { id: "F", n: "Fuente oficial independiente por USB-C", riel: "Red eléctrica (independiente)", pd: "No", apaga: "No: apagado por software", comp: "Baja", tag: "Por defecto",
-    txt: "La fuente oficial alimenta la Pi por USB-C, sin cables a los pines 2 y 4. Se apaga con `sudo poweroff`; para volver a arrancar, desenchufa y enchufa la fuente. Opcional, solo si el botón ▶ del panel IO no está conectado (comparte línea con el frontal): cablea un segundo hilo desde el contacto del botón (o J22 J2-4) a un lado del header J2 de la Pi 5; el otro lado de J2 va a GND. Es pasivo: no interfiere con lo que lee el ATmega.",
+    txt: "La fuente oficial alimenta la Pi por USB-C, sin cables a los pines 2 y 4. Se puede apagar con `sudo poweroff`. Para que el botón frontal encienda y apague también la Pi, únelo al header J2 a través de un diodo Schottky (ánodo en J2, barra hacia el botón) e instala los programas del paso 9.7. Nunca lo conectes directo: la J20 mantiene ese punto a 5 V.",
     pro: ["Sin cortes bruscos", "Alimentación completa, sin aviso de energía limitada"], con: ["Necesita una segunda entrada de corriente dentro del iMac", "El apagado de la CRT por falta de VSYNC sigue funcionando"] }
 ];
-MB.ALIM_EVENTOS_F = [["1er toque, todo apagado", "enciende (secuencia normal del ATmega)", "J2 recibe el mismo toque → arranca"], ["2.º toque, todo encendido", "apaga la CRT de inmediato", "J2 pide apagado de software (sin corte brusco)"], ["Pi termina de apagarse", "sin cambios", "queda «apagada pero alimentada», lista para el próximo toque"]];
+MB.ALIM_EVENTOS_F = [["1.ª pulsación, todo apagado", "enciende (secuencia normal del ATmega)", "J2 la recibe a través del diodo → arranca"], ["2.ª pulsación, todo encendido", "apaga la CRT de inmediato", "`macberry_poder.py` la apaga por software"], ["Pi termina de apagarse", "sin cambios", "queda «apagada pero alimentada», lista para el próximo toque"]];
 
 /* ---------- Secuencia de encendido ---------- */
 MB.SECUENCIA = [
