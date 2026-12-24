@@ -9,4 +9,6 @@ Código original de **qbancoffee (Rocky Hill)**, [`imac_g3_ivad_board_init`](htt
 | `init_ivad.py` | Misma inicialización I²C desde una Raspberry Pi (Python) |
 | `edid.bin` | EDID del iMac G3 |
 
+Para compilar y grabar sin configurar el IDE usa [`../utilidades/instalar_macberrypi/`](../utilidades/instalar_macberrypi).
+
 Las traducciones de los LEEME del proyecto original están en [`../docs/traducciones/`](../docs/traducciones/).

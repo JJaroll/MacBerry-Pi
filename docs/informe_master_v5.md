@@ -3,6 +3,8 @@
 ## Concepto
 El **master** es la placa grande con la forma de la 820-1131-A. Las 3 placas originales (J22, J20, Down Converter) se atornillan aparte en bolsillos del master. Conservan sus borneras; el master tiene un terminal por cada bornera, con el mismo número de pin, y se unen con cables cortos (≈ 15 mm).
 
+> El master alimenta la Pi 5 por GPIO (**opción A**). Si usas la fuente oficial (opción F), no conectes los pines 2 y 4.
+
 ## Cambios respecto a v4
 - **Bolsillos** con holgura de 0,3 mm y esquinas de radio 1,0 mm (fresa). J20 y Down Converter quedan abiertos al borde del contorno. **J22 queda abierto hacia la izquierda y abajo.**
 - **Borde izquierdo recto**: corte vertical exacto en X = 28,3 mm (de Y ≈ 169,7 a 212,9). Todas las aristas largas H/V del master miden 0,000° / 90,000°.

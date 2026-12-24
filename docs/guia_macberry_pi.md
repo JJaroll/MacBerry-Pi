@@ -1,6 +1,6 @@
-> **Pines verificados:** las tablas de patillaje de esta guía pueden no coincidir con los archivos KiCad. Para el cableado, los pines, los jumpers y la Raspberry Pi 5 usa [`guia_cableado_pi5.md`](guia_cableado_pi5.md); si difieren, manda esa.
+> Traducción y adaptación al español de la documentación de [qbancoffee/imac_g3_ivad_board_init](https://github.com/qbancoffee/imac_g3_ivad_board_init) (LGPL-3.0), actualizada para **Raspberry Pi 5**. Las tablas de pines coinciden con la [guía de cableado](guia_cableado_pi5.md), que tiene el detalle de conexiones, jumpers, alimentación y pruebas. La guía interactiva está en [jjaroll.github.io/MacBerry-Pi](https://jjaroll.github.io/MacBerry-Pi/).
 
-> **Nota:** esta guía es la traducción y adaptación al español de la documentación de [qbancoffee/imac_g3_ivad_board_init](https://github.com/qbancoffee/imac_g3_ivad_board_init) (LGPL-3.0). Las imágenes están en [`originales/imagenes/`](../originales/imagenes/) (fotos reducidas a 1600 px). Está escrita para una Raspberry Pi 4: con **Raspberry Pi 5** usa `dtoverlay=vc4-kms-v3d` y fija la resolución en `/boot/firmware/cmdline.txt` (por ejemplo `video=HDMI-A-1:1024x768M@60D`), porque las directivas HDMI clásicas de `config.txt` se ignoran. Revisa las tablas de patillaje de J20 y J22 contra los [esquemas originales](../originales/esquemas_pdf/) antes de cablear.
+---
 
 # Guía Completa de Implementación: MacBerry Pi
 ### Conversión de iMac G3 DV (Slot Loading) en Monitor VGA y Centro Multimedia con Raspberry Pi sin Modificaciones Destructivas
@@ -13,16 +13,16 @@ El **iMac G3** es uno de los ordenadores más icónicos de la historia del dise�
 
 Muchos proyectos optan por vaciar por completo el chasis, retirar el tubo de rayos catódicos (CRT) e instalar una pantalla plana LCD. Aunque es una solución válida cuando el tubo está roto, para los entusiastas de lo retro la calidez, nitidez en bajas resoluciones y respuesta de un tubo CRT original son insustituibles.
 
-**El objetivo de esta guía ("MacBerry Pi")** es convertir un **iMac G3 DV (modelos Slot Loading de 350 a 700 MHz)** en un monitor VGA de alta calidad con sonido integrado, permitiendo alojar en su interior un ordenador monoplaca (SBC) como una **Raspberry Pi 4**, un PC x86 compacto o cualquier fuente de vídeo externa, **sin destruir el CRT y de forma 100% reversible** (pudiendo volver a montar la placa base original de Apple cuando se desee).
+**El objetivo de esta guía ("MacBerry Pi")** es convertir un **iMac G3 DV (modelos Slot Loading de 350 a 700 MHz)** en un monitor VGA de alta calidad con sonido integrado, permitiendo alojar en su interior un ordenador monoplaca (SBC) como una **Raspberry Pi 5**, un PC x86 compacto o cualquier fuente de vídeo externa, **sin destruir el CRT y de forma 100% reversible** (pudiendo volver a montar la placa base original de Apple cuando se desee).
 
 ```
 +-------------------------------------------------------------------------+
 |                              iMac G3 DV                                 |
 |                                                                         |
 |   +-------------------+                     +-----------------------+   |
-|   |                   |    24/48 VAC        |                       |   |
+|   |                   |      24 VAC         |                       |   |
 |   |  Placa Analógica  | ------------------> |    Placa Reductora    |   |
-|   |     (PAV/CRT)     |                     |    (Down Converter)   |   |
+|   |       (CRT)       |                     |  (Down Converter/PAV) |   |
 |   |                   | <------------------ |                       |   |
 |   +-------------------+    DCO / Encendido  +-----------------------+   |
 |             |                                        | +12V / +5V / +3.3V|
@@ -59,9 +59,9 @@ Muchos proyectos optan por vaciar por completo el chasis, retirar el tubo de ray
 Para que el CRT funcione fuera del sistema original de Apple, es necesario comprender cómo se comunican sus componentes:
 
 ### 3.1. Las Placas Internas
-1. **Placa Analógica (PAV):** Ubicada debajo del tubo CRT, se encarga de la alimentación general de alta y baja tensión, el transformador de líneas (*flyback*) y la deflexión horizontal/vertical.
+1. **Placa Analógica:** Ubicada debajo del tubo CRT, se encarga de la alimentación general de alta y baja tensión, el transformador de líneas (*flyback*) y la deflexión horizontal/vertical.
 2. **Placa IVAD (Interactive Video Adjustment Device):** Es la pequeña placa de circuito impreso conectada directamente al cuello del tubo CRT. Controla los cátodos RGB, el enfoque, la polarización y la geometría del haz a través de comandos digitales I2C.
-3. **Placa Reductora (Down-Converter Board):** Conectada en la bandeja inferior. No es una fuente de alimentación completa conectada a la red; recibe 24/48 VAC de la placa analógica y genera los voltajes de corriente continua (+12V, +5V, +3.3V) para la placa base y los discos.
+3. **Placa Reductora (Down-Converter Board, «PAV»):** Conectada en la bandeja inferior. No es una fuente de alimentación completa conectada a la red; recibe 24 VAC de la placa analógica y genera los voltajes de corriente continua (+12V, +5V, +3.3V) para la placa base y los discos.
 
 ![Placa Analógica](traducciones/imagenes/analog_board.jpg "Placa Analógica y Placa IVAD con el CRT desmontado")
 
@@ -84,44 +84,41 @@ Al retirar la placa base (*logic board*) del chasis del iMac G3, quedan expuesto
 ![Chasis Expuesto](traducciones/imagenes/chassis.jpg "Chasis con la placa base retirada mostrando los conectores")
 
 ### Patillaje del Conector J20 (Vídeo, I2C y Control de Encendido)
-| Pin J20 | Función | Descripción / Destino |
+| Pin J20 | Función | Destino en la placa J20 |
 |:---:|:---|:---|
-| **1** | **SDA** | Línea de datos I2C hacia la placa IVAD |
-| **2** | **SCL** | Línea de reloj I2C hacia la placa IVAD |
-| **3** | **GND** | Masa lógica I2C |
-| **4** | **GND** | Masa de vídeo / blindaje |
-| **5** | **GND** | Masa de vídeo / blindaje |
-| **6** | **+5V Trickle** | Tensión de espera constante (+5V DC desde la analógica) |
-| **7** | **GND** | Masa |
-| **8** | **PROT** | Señal de protección (5V apaga todo el sistema) |
-| **9** | **Red / Rojo** | Señal de vídeo analógica Roja (VGA Pin 1) |
-| **10** | **PFW** | *Power Fail Warning* (Puente a +5V Trickle para encendido) |
-| **11** | **Green / Verde** | Señal de vídeo analógica Verde (VGA Pin 2) |
-| **12** | **LP** | *Logic Power On* (Puente a +5V Trickle para encendido) |
-| **13** | **Blue / Azul** | Señal de vídeo analógica Azul (VGA Pin 3) |
-| **14** | **GND** | Masa |
-| **15** | **HSync** | Sincronismo Horizontal VGA (VGA Pin 13) |
-| **16** | **GND** | Masa |
-| **17** | **VSync** | Sincronismo Vertical VGA (VGA Pin 14) |
-| **18** | **GND** | Masa |
-| **19** | **NC / Reservado** | Sin conexión |
-| **20** | **NC / Reservado** | Sin conexión |
+| **1 / 2** | **SDA / SCL** del IVAD | ATmega D4 / D5 |
+| **3, 4** | **GND** | Masa |
+| **5** | **DCO** (habilita la placa reductora) | J1-5 |
+| **6** | **+5V Trickle** | ATmega, relé, J3-2 |
+| **7** | **PROT** (5 V apaga todo) | J1-4 |
+| **8** | **−10 V** | J1-3 |
+| **9** | **H-SYNC** | VGA pin 13 |
+| **10** | **PFW** | Relé LCC110 |
+| **11** | **V-SYNC** | VGA pin 14 y ATmega D10 (JP3) |
+| **12** | **LP** (*Logic Power On*) | Relé LCC110, J1-6 |
+| **13 / 14** | **Azul** / GND azul | VGA pin 3 |
+| **15 / 16** | **Verde** / GND verde | VGA pin 2 |
+| **17 / 18** | **Rojo** / GND rojo | VGA pin 1 |
+| **19** | **Line sense** | J1-2 |
+| **20** | **GND** | Masa |
 
 ---
 
 ### Patillaje del Conector J22 (Audio, Botón de Encendido, LEDs y AC)
-| Pin J22 | Función | Descripción |
+| Pin J22 | Función | Destino en la placa J22 |
 |:---:|:---|:---|
-| **1 - 4** | **24 / 48 VAC** | Entrada de corriente alterna desde la placa analógica |
-| **5** | **GND** | Masa general |
-| **6** | **Power Button** | Entrada del pulsador de encendido frontal |
-| **7** | **Green LED** | Ánodo del LED de encendido verde |
-| **8** | **Amber LED** | Ánodo del LED de espera ámbar |
-| **9** | **Speaker Left +** | Salida altavoz izquierdo (+) |
-| **10** | **Speaker Left -** | Salida altavoz izquierdo (-) |
-| **11** | **Speaker Right +**| Salida altavoz derecho (+) |
-| **12** | **Speaker Right -**| Salida altavoz derecho (-) |
-| **13 - 16**| **Audio Jack / Mic**| Conexiones para conectores de auriculares y micrófono |
+| **1, 2** | Micrófono − y blindaje | GND |
+| **3** | Micrófono + | JP2 → jack J3 |
+| **4, 11** | GND de audífonos | GND |
+| **5 – 10** | Audífonos (H1 y H2) | J4 |
+| **13 / 15** | Altavoz derecho + / − | J2-10 / J2-9 |
+| **14 / 16** | Altavoz izquierdo + / − | J2-8 / J2-7 |
+| **17** | Botón de encendido | J2-4 |
+| **18** | Común de botón y LEDs | GND |
+| **19 / 20** | LED verde / ámbar | R1 / R2 220 Ω → J2-3 / J2-5 |
+| **23, 25** | 24 VAC (−) | J2-2 |
+| **24, 26** | 24 VAC (+) | J2-1 |
+| **12, 21, 22** | Sin conexión | — |
 
 ---
 
@@ -135,11 +132,11 @@ Si decides realizar la conversión cableando directamente sin las placas PCB per
 1. **Cortar un cable VGA de calidad:** Corta un extremo del cable dejando al menos uno de los núcleos de ferrita cilíndricos en el tramo útil.
 2. **Pelar y verificar continuidad:** Pela la funda unos 8 a 10 cm. Con un multímetro en modo continuidad, identifica qué cable de color corresponde a cada pin del conector DE15.
 3. **Mapeo DE15 a J20:**
-   - **Pin 1 DE15 (Rojo)** $\rightarrow$ **Pin 9 J20** (Masa coaxial a Pin 4 J20)
-   - **Pin 2 DE15 (Verde)** $\rightarrow$ **Pin 11 J20** (Masa coaxial a Pin 5 J20)
-   - **Pin 3 DE15 (Azul)** $\rightarrow$ **Pin 13 J20** (Masa coaxial a Pin 7 J20)
-   - **Pin 13 DE15 (HSync)** $\rightarrow$ **Pin 15 J20**
-   - **Pin 14 DE15 (VSync)** $\rightarrow$ **Pin 17 J20**
+   - **Pin 1 DE15 (Rojo)** $\rightarrow$ **Pin 17 J20** (masa coaxial a pin 18)
+   - **Pin 2 DE15 (Verde)** $\rightarrow$ **Pin 15 J20** (masa coaxial a pin 16)
+   - **Pin 3 DE15 (Azul)** $\rightarrow$ **Pin 13 J20** (masa coaxial a pin 14)
+   - **Pin 13 DE15 (HSync)** $\rightarrow$ **Pin 9 J20**
+   - **Pin 14 DE15 (VSync)** $\rightarrow$ **Pin 11 J20**
    - **Pin 5, 6, 7, 8, 10 DE15 (GND)** $\rightarrow$ **Pines de masa (GND) de J20**
    - **Pin 12 DE15 (SDA EDID)** $\rightarrow$ Conectar a pin SDA del microcontrolador emulador de EDID.
    - **Pin 15 DE15 (SCL EDID)** $\rightarrow$ Conectar a pin SCL del microcontrolador emulador de EDID.
@@ -156,25 +153,25 @@ Para una instalación limpia, profesional y libre de errores de cableado, se dis
 
 ### 6.1. Placa Adaptadora J20 (VGA + Inicialización IVAD + Emulador EDID)
 - **Función:** Es el "cerebro" del montaje. Contiene el microcontrolador **ATmega328-PU**, el puerto VGA hembra, la lógica de encendido/apagado, detección de VSYNC para modo reposo y el envío de EDID a la computadora anfitriona.
-- [Descargar archivos Gerber de la Placa J20](https://github.com/qbancoffee/imac_g3_ivad_board_init/raw/master/schematics_and_pcbs/imac_g3_333mhz_slot_loading_J20_adapter_board/gerbers/imac_g3_333mhz_slot_loading_J20_adapter_board.zip)
+- [Descargar archivos Gerber de la Placa J20 (serigrafía en español)](../hardware/placas_individuales/J20_video/fabricacion/imac_g3_333mhz_slot_loading_J20_adapter_board_es_gerber.zip)
 - [Ver Esquema en PDF de la Placa J20](../originales/esquemas_pdf/j20_schematic.pdf)
-- [BOM Interactiva de la Placa J20 (Visor HTML)](https://htmlpreview.github.io/?https://github.com/qbancoffee/imac_g3_ivad_board_init/blob/master/schematics_and_pcbs/imac_g3_333mhz_slot_loading_J20_adapter_board/bom/ibom.html)
+- [BOM interactiva de la Placa J20 en español](../hardware/placas_individuales/J20_video/ibom_es.html)
 
 ![Placa J20 Instalada](../originales/imagenes/J20_board_installed.jpg "Placa adaptadora J20 instalada en el chasis")
 
 ### 6.2. Placa Adaptadora J22 (Audio, Botón de Encendido y LEDs)
 - **Función:** Conecta directamente a la tira de pines J22, dando acceso a los altavoces estéreo originales, botón de encendido, micrófono, LEDs frontales y conectores de auriculares.
-- [Descargar archivos Gerber de la Placa J22](https://github.com/qbancoffee/imac_g3_ivad_board_init/raw/master/schematics_and_pcbs/imac_g3_slot_loading_J22_adapter_board/gerber/imac_g3_slot_loading_J22_adapter_board.zip)
+- [Descargar archivos Gerber de la Placa J22 (serigrafía en español)](../hardware/placas_individuales/J22_frontal_audio/fabricacion/imac_g3_slot_loading_J22_adapter_board_es_gerber.zip)
 - [Ver Esquema en PDF de la Placa J22](../originales/esquemas_pdf/j22_schematic.pdf)
-- [BOM Interactiva de la Placa J22 (Visor HTML)](https://htmlpreview.github.io/?https://github.com/qbancoffee/imac_g3_ivad_board_init/blob/master/schematics_and_pcbs/imac_g3_slot_loading_J22_adapter_board/bom/ibom.html)
+- [BOM interactiva de la Placa J22 en español](../hardware/placas_individuales/J22_frontal_audio/ibom_es.html)
 
 ![Placa J22 Instalada](../originales/imagenes/J22_board_installed.jpg "Placa adaptadora J22 instalada")
 
 ### 6.3. Placa Reductora / Down Converter Breakout Board
 - **Función:** Se conecta a la placa reductora original de Apple para extraer tensiones continuas reguladas (**+12V, +5V, +3.3V**) y alimentar la Raspberry Pi, el amplificador de audio y un ventilador de refrigeración.
-- [Descargar archivos Gerber de la Placa Reductora](https://github.com/qbancoffee/imac_g3_ivad_board_init/raw/master/schematics_and_pcbs/imac_g3_down_converter_board_adapter/gerber/imac_g3_down_converter_board_adapter.zip)
+- [Descargar archivos Gerber de la Placa Reductora (serigrafía en español)](../hardware/placas_individuales/DownConverter/fabricacion/imac_g3_down_converter_board_adapter_es_gerber.zip)
 - [Ver Esquema en PDF de la Placa Reductora](../originales/esquemas_pdf/down_converter_breakout_board_schematic.pdf)
-- [BOM Interactiva de la Placa Reductora (Visor HTML)](https://htmlpreview.github.io/?https://github.com/qbancoffee/imac_g3_ivad_board_init/blob/master/schematics_and_pcbs/imac_g3_down_converter_board_adapter/bom/ibom.html)
+- [BOM interactiva de la Placa Reductora en español](../hardware/placas_individuales/DownConverter/ibom_es.html)
 
 ![Placa Reductora Instalada](../originales/imagenes/down_converter_breakout_board_installed.jpg "Placa adaptadora reductora instalada")
 
@@ -219,58 +216,38 @@ Puedes programar el microcontrolador directamente en la placa J20 conectando un 
 
 ---
 
+#### Método 3: Instalador automático en protoboard
+El programa [`instalar_macberrypi`](../utilidades/instalar_macberrypi) instala las herramientas, compila, graba el ATmega y lo comprueba, sin modificar tu IDE (no requiere la sección 7.1). Ver el [paso a paso interactivo](https://jjaroll.github.io/MacBerry-Pi/#/fase/5).
+
+---
+
 ## 8. Integración con Raspberry Pi (MacBerry Pi)
 
-Para crear un sistema autónomo dentro de la carcasa del iMac, la **Raspberry Pi 4** se conecta a las placas J20 y J22:
+Para crear un sistema autónomo dentro de la carcasa del iMac, la **Raspberry Pi 5** se conecta a las placas (ver la [guía de cableado](guia_cableado_pi5.md)). La imagen siguiente es la del proyecto original, con Pi 4 y sin placa J20:
 
 ![Cableado Raspberry Pi](traducciones/imagenes/raspberry_pi_wiring.png "Esquema de cableado completo con Raspberry Pi")
 
 ### 8.1. Configuración de Raspberry Pi OS
-1. Graba Raspberry Pi OS en una tarjeta MicroSD e inicia la Raspberry Pi con monitor externo.
-2. Habilita las interfaces **SSH** e **I2C** mediante:
-   ```bash
-   sudo raspi-config
-   ```
-3. Instala los paquetes necesarios:
-   ```bash
-   sudo apt-get update && sudo apt-get -y install i2c-tools git python3-smbus python3-rpi.gpio
-   ```
-4. Copia el script de inicialización [init_ivad.py](../firmware/init_ivad.py) al directorio de ejecución:
-   ```bash
-   sudo cp init_ivad.py /usr/local/bin/
-   sudo chmod +x /usr/local/bin/init_ivad.py
-   ```
-5. Añade la ejecución automática en `/etc/rc.local`:
-   ```bash
-   sudo nano /etc/rc.local
-   ```
-   Agrega la siguiente línea justo antes de `exit 0`:
-   ```bash
-   /usr/local/bin/init_ivad.py
-   ```
+1. Graba Raspberry Pi OS en una tarjeta microSD y habilita **SSH** con `sudo raspi-config`.
+2. Con la placa J20 instalada, **la Pi no inicializa la IVAD**: lo hace el ATmega. No conectes el I2C de la Pi al cable J20.
+3. Solo si montas sin placa J20 (método original, no probado con Pi 5), usa [init_ivad.py](../firmware/init_ivad.py).
 
-### 8.2. Configuración de Resolución y Controlador de Vídeo (`config.txt`)
-Edita el archivo `/boot/config.txt`:
-```bash
-sudo nano /boot/config.txt
+### 8.2. Configuración de Resolución y Vídeo
+En Raspberry Pi 5 las directivas HDMI clásicas se ignoran: el modo se fuerza al final de la única línea de `/boot/firmware/cmdline.txt`.
 ```
-Configura el controlador de vídeo `vc4-fkms-v3d` e ignora el EDID para fijar el modo nativo del CRT:
+video=HDMI-A-1:1024x768@75D
+```
+Y en `/boot/firmware/config.txt`:
 ```ini
-# Desactivar KMS completo y usar Fake KMS
-#dtoverlay=vc4-kms-v3d
-dtoverlay=vc4-fkms-v3d
-
-# Ajustes de vídeo para el CRT del iMac G3 (1024x768 @ 75Hz)
-hdmi_ignore_edid=0xa5000080
-hdmi_group=2
-hdmi_mode=18
+dtoverlay=vc4-kms-v3d
 ```
+La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95 y 640×480@117); 1024×768 a 60 Hz no funciona.
 
-### 8.3. Soporte Impreso en 3D para Raspberry Pi 4
-En el directorio `rpi_mount/` se incluyen los modelos STL diseñados por Rudy (https://reng.ca) para fijar de forma segura la Raspberry Pi 4 en el interior del iMac G3:
-- `rpi_g3_spacer_v1.stl` (Espaciador inferior)
-- `rpi_g3_plate_v2.stl` (Placa base de fijación)
-- `rpi_g3_bezel_v3.stl` (Bisel adaptador de puertos)
+### 8.3. Soporte Impreso en 3D para la Raspberry Pi
+Los modelos STL de Rudy (https://reng.ca) en [`stl/rpi_mount/`](../stl/rpi_mount) son para **Pi 4**: en la Pi 5 los agujeros coinciden, pero Ethernet y USB están intercambiados.
+- `rpi_g3_spacer_v1.stl` (espaciador inferior)
+- `rpi_g3_plate_v2.stl` (placa de fijación)
+- `rpi_g3_bezel_v3.stl` (bisel adaptador de puertos: revisa el recorte)
 
 ---
 
@@ -279,7 +256,8 @@ En el directorio `rpi_mount/` se incluyen los modelos STL diseñados por Rudy (h
 | Componente | Función | Enlace / Referencia |
 |:---|:---|:---|
 | **Convertidor HDMI a VGA** | Adaptador de vídeo para conectar la salida HDMI de la Pi al puerto VGA | [Adaptador HDMI a VGA](https://www.amazon.com/gp/product/B074SD9RTF/) |
-| **Convertidor DC-DC Step-Down** | Reduce 12V DC de la placa reductora a 5V 3A (USB-C) para la Raspberry Pi 4 | [Convertidor DC-DC](https://www.amazon.com/gp/product/B07ZQB6S3L/) |
+| **Fuente oficial Raspberry Pi 5** (opción F) | Alimenta la Pi de forma independiente; la opción A usa el +5 V de la placa reductora | [Alternativas de alimentación](guia_cableado_pi5.md#6-otras-formas-de-alimentar-la-pi-5) |
+| **Tarjeta de audio USB** (opcional) | Salida de audio y entrada para el micrófono del iMac | — |
 | **Amplificador de Audio Estéreo** | Módulo amplificador de clase D (tipo PAM8403) | [Amplificador PAM8403](https://www.amazon.com/gp/product/B00LODGV64/) |
 | **Aislador de Bucle de Masa** | Elimina ruidos y zumbidos parasitarios (*ground buzz*) en el audio | [Ground Loop Isolator](https://www.amazon.com/gp/product/B01L1NP7YI/) |
 | **Altavoces de Reemplazo** | Altavoces de 1 pulgada 4Ω 4W compatibles con la carcasa acústica original | [Altavoces Harman/JBL 1" 4Ω](https://www.ebay.com/itm/162707444394) |
@@ -304,10 +282,10 @@ Puedes abrir un emulador de terminal serie (como PuTTY, Minicom o el monitor ser
 | `p` | Imprimir valores actuales en consola | `o` | Apagar circuitería CRT |
 
 ### 10.2. Panel de Control Gráfico en Java (`ImacG3DVDisplayProperties`)
-El repositorio incluye una aplicación gráfica desarrollada en Java Swing en la carpeta `ImacG3DVDisplayProperties/`. Permite calibrar la pantalla de forma visual mediante botones interactivos:
+El repositorio incluye una aplicación gráfica desarrollada en Java Swing en [`utilidades/ImacG3DVDisplayProperties/`](../utilidades). Permite calibrar la pantalla de forma visual mediante botones interactivos:
 
 ```bash
-cd ImacG3DVDisplayProperties/dist
+cd utilidades/ImacG3DVDisplayProperties/dist
 java -jar "ImacG3DVDisplayProperties.jar"
 ```
 

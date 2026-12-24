@@ -32,8 +32,9 @@ O lee los documentos:
 ## Estructura
 
 ```
-Macberri Pi/
+MacBerry-Pi/
 ├─ README.md · CREDITOS.md · LICENSE
+├─ index.html · sitio/                 guía interactiva (GitHub Pages)
 ├─ docs/
 │  ├─ guia_macberry_pi.md              guía completa de implementación (traducción y adaptación)
 │  ├─ guia_cableado_pi5.md             cableado, pines verificados, jumpers y pruebas con Pi 5
@@ -46,7 +47,7 @@ Macberri Pi/
 │  ├─ master_pcb/                      master v5: KiCad, Gerber, DXF/SVG 1:1, vistas previas
 │  └─ contribuciones_rudy/             HAT RPiG3iMac y breakout J20 de Rudy (reng.ca), KiCad + Gerber
 ├─ firmware/                           Arduino (inicialización IVAD, simulador EDID), init_ivad.py y edid.bin
-├─ utilidades/                         ImacG3DVDisplayProperties (calibración de pantalla, Java)
+├─ utilidades/                         instalar_macberrypi (graba el ATmega), generar_ibom y ImacG3DVDisplayProperties (Java)
 ├─ visores/                            HTML autónomos: 3D, cableado sin master, cableado con master, visor STL
 ├─ stl/
 │  ├─ pcb/                             master y placas individuales en STL (1:1, 1,6 mm)
@@ -57,6 +58,8 @@ Macberri Pi/
 ```
 
 ## Visores
+
+Son anteriores a la guía interactiva, que es la versión actualizada.
 
 | Archivo | Para qué sirve |
 |---|---|
@@ -85,7 +88,7 @@ Se generan con [`utilidades/generar_ibom/`](utilidades/generar_ibom), sin KiCad.
 - **Placas individuales** ([`hardware/placas_individuales/`](hardware/placas_individuales)): el diseño original con sus borneras y el cableado de siempre. Es lo más sencillo de fabricar y ensamblar (todo *through-hole*). Serigrafía y comentarios traducidos al español y firma `JJaroll.dev`.
 - **PCB master** ([`hardware/master_pcb/`](hardware/master_pcb)): una sola placa con la forma de la placa lógica 820-1131-A. Las 3 placas individuales se atornillan en bolsillos (holgura 0,3 mm) y el master las une con pistas, con huecos para la Raspberry Pi 5 con su case y un módulo PAM8403. Ver [`docs/informe_master_v5.md`](docs/informe_master_v5.md).
 
-**Estado del master:** 20 de 20 conexiones verificadas con script propio y sin cortocircuitos. **No se ha ejecutado DRC en KiCad ni se ha fabricado.** Lee la sección «Antes de fabricar» del informe. Las medidas salen de fotos y de un *cutting mat*: verifica con calibre.
+**Estado del master:** 20 de 20 conexiones verificadas con script propio y sin cortocircuitos. **DRC en KiCad 10 sin violaciones; todavía no se ha fabricado.** Lee la sección «Antes de fabricar» del informe. Las medidas salen de fotos y de un *cutting mat*: verifica con calibre.
 
 ## Qué cambié respecto al original
 

@@ -181,7 +181,7 @@ MB.JUMPERS = [
   { id: "j22_mic", placa: "J22", nombre: "JP1, JP2 y JP3 · micrófono", rec: "Solo si usarás el micrófono", pads: [[2, "JP1", "polarización del electret"], [3, "JP2", "1–2 con circuito · 2–3 directo"], [2, "JP3", "solo pruebas de 5 V"]],
     modos: [{ t: "Con circuito (recomendado)", p: [[1, 2], [1, 2], []] }, { t: "Directo al equipo", p: [[], [2, 3], []] }, { t: "No uso el micrófono", p: [[], [], []] }],
     que: "El micrófono del chasis es un electret: necesita un voltaje de polarización que normalmente entrega la entrada de micrófono del equipo. JP1 y JP2 configuran cómo llega; JP3 es solo para pruebas.",
-    nota: "Con circuito: interfaz USB o tarjeta de sonido con entrada de micrófono estándar. Directo: si tu interfaz ya polariza el micrófono. **JP3 no se suelda.** Si no usas el micrófono, deja J3, R3, C1 y los tres jumpers sin soldar y sin instalar. JP2 tiene 3 pastillas: nunca puentees ambos lados a la vez." },
+    nota: "Prueba primero el modo directo (la mayoría de las tarjetas USB alimentan el micrófono); si no hay señal, usa el modo con circuito. **JP3 no se suelda.** Si no usas el micrófono, deja J3, R3, C1 y los tres jumpers sin soldar y sin instalar. JP2 tiene 3 pastillas: nunca puentees ambos lados a la vez." },
   { id: "dc_fan", placa: "Down Converter", nombre: "JP1 · voltaje del ventilador", rec: "Elige un solo lado", pads: [[3, "JP1", "1 = +5 V · 2 = ventilador · 3 = +12 V"]],
     modos: [{ t: "Ventilador de 5 V", p: [[1, 2]] }, { t: "Ventilador de 12 V", p: [[2, 3]] }, { t: "Sin ventilador", p: [[]] }],
     que: "El header de 4 pines (M1) necesita un voltaje. JP1 tiene 3 pastillas: la del medio va al pin de alimentación del ventilador y decides si recibe +5 V o +12 V.",

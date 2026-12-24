@@ -2,7 +2,9 @@
 
 > Complementa la [guía completa de implementación](guia_macberry_pi.md): aquí están los **pines verificados contra los archivos KiCad**, el cableado paso a paso, los jumpers, la Pi 5 y las pruebas. Si hay diferencias de patillaje entre ambas guías, **manda esta**.
 
-> Guía en español del montaje de una **Raspberry Pi 5** dentro de un **iMac G3 DV (slot loading)** usando las tres placas adaptadoras del proyecto original de [qbancoffee](https://github.com/qbancoffee/imac_g3_ivad_board_init) (J20, J22 y breakout del Down Converter). Versión interactiva: [`visores/cableado_sin_master.html`](../visores/cableado_sin_master.html). Con el PCB master: [`visores/cableado_con_master.html`](../visores/cableado_con_master.html).
+> Guía en español del montaje de una **Raspberry Pi 5** dentro de un **iMac G3 DV (slot loading)** usando las tres placas adaptadoras del proyecto original de [qbancoffee](https://github.com/qbancoffee/imac_g3_ivad_board_init) (J20, J22 y breakout del Down Converter).
+>
+> Versión interactiva, en la guía paso a paso: [ensamblaje de las placas](https://jjaroll.github.io/MacBerry-Pi/#/fase/4), [programación del ATmega](https://jjaroll.github.io/MacBerry-Pi/#/fase/5) y [cableado, mapa, 3D y energía](https://jjaroll.github.io/MacBerry-Pi/#/fase/7).
 
 > ⚠️ **Riesgo.** El CRT retiene carga aunque el iMac esté desenchufado. Trabaja con una sola mano cerca de la placa analógica, descarga el ánodo antes de meter las manos y usa pulsera antiestática.
 
@@ -15,7 +17,12 @@
 4. [Jumpers de soldadura](#4-jumpers-de-soldadura)
 5. [Raspberry Pi 5](#5-raspberry-pi-5)
 6. [Otras formas de alimentar la Pi 5](#6-otras-formas-de-alimentar-la-pi-5)
-7. [Pruebas antes de cerrar el chasis](#7-pruebas-antes-de-cerrar-el-chasis)
+7. [Montaje con fuente oficial y tarjeta de audio USB](#7-montaje-con-fuente-oficial-y-tarjeta-de-audio-usb)
+8. [Botones de la placa IO](#8-botones-de-la-placa-io-diseño-propuesto)
+9. [Programar el ATmega](#9-programar-el-atmega)
+10. [Pruebas antes de cerrar el chasis](#10-pruebas-antes-de-cerrar-el-chasis)
+
+> **Dos configuraciones.** Las secciones 1 a 5 describen la **opción A** (la Pi recibe +5 V de la Down Converter y el audio sale del adaptador HDMI→VGA). Si usas la **fuente oficial de la Pi 5 (opción F)**, aplica los cambios de la [sección 7](#7-montaje-con-fuente-oficial-y-tarjeta-de-audio-usb) y **no conectes** el +5 V a los pines GPIO.
 
 ## 1. Resumen de conexiones
 
@@ -53,7 +60,7 @@
 | 13 / 15 / 17 | Azul / verde / rojo | J4-3 / 2 / 1 |
 
 - Header macho 2×10 (TSW-110-23-G-D) soldado por la cara inferior de la placa. Revisa la orientación del pin 1 antes de presionar.
-- Tabla completa en la vista Pines.
+- Tabla completa en [Pines por conector](#3-pines-por-conector).
 
 #### Cable J22 ↔ placa J22
 
@@ -90,7 +97,7 @@
 | 1, 18–21 | +3.3 V | J1-7/8 |
 | 22 / 12 | +8 V / +15 V standby | J1-9 / J1-10 |
 
-- Numeración Molex, no la de LG/Apple (ver Pines).
+- Numeración Molex, no la de LG/Apple (ver [Pines por conector](#3-pines-por-conector)).
 - Header Molex Micro-Fit 3.0 43045-2400 en ángulo recto, según la BOM del repo (DigiKey WM4728-ND). Es el header de PCB, no la carcasa 43020.
 
 #### 24 VAC al down converter
@@ -273,7 +280,7 @@
 
 - Sin el divisor, los 5 V del ATmega pueden dañar la GPIO de la Pi.
 - J5 no tiene GND: toma la referencia de J3-6, igual que el adaptador USB-serial de la foto del repo.
-- 115200 baudios en /dev/ttyAMA0. Los comandos están en la vista Pi 5.
+- 115200 baudios en /dev/ttyAMA0. Los comandos están en [Raspberry Pi 5](#5-raspberry-pi-5).
 
 #### LED ámbar desde la Pi (opcional) *(opcional)*
 
@@ -581,11 +588,13 @@ El micrófono del chasis es un electret: necesita un voltaje de polarización pa
 
 | Modo | Qué soldar | Cuándo usarlo |
 |---|---|---|
-| Con circuito (recomendado) | JP1 completo, y en JP2 los pads 1–2 | interfaz USB o tarjeta de sonido con entrada de micrófono estándar |
-| Directo al equipo | Solo JP2, pads 2–3 (deja JP1 abierto) | si tu interfaz ya polariza el micrófono por su cuenta |
+| Con circuito | JP1 completo, y en JP2 los pads 1–2 | interfaz USB o tarjeta de sonido con entrada de micrófono estándar |
+| Directo al equipo (prueba primero) | Solo JP2, pads 2–3 (deja JP1 abierto) | si tu interfaz ya polariza el micrófono por su cuenta |
 | JP3 | no soldar | solo sirve para medir 5 V del circuito durante pruebas |
 
 Si no vas a conectar el micrófono del chasis (por ejemplo, porque usarás uno USB aparte), puedes dejar J3, R3, C1 y los tres jumpers sin soldar y sin instalar.
+
+Prueba primero el modo directo (la mayoría de las tarjetas USB alimentan el micrófono por la punta); si no hay señal, pasa al modo con circuito.
 
 **Cómo soldar:** JP1 y JP3 son de 2 pastillas, une ambas con estaño. JP2 tiene 3 pastillas en línea: la del medio es común, y sueldas puente hacia el lado 1–2 o hacia el lado 2–3 según el modo que elijas, nunca ambos lados a la vez.
 
@@ -706,7 +715,7 @@ La guía usa por defecto GPIO directo desde el riel conmutado (Opción A). Estas
 
 DC J1-5 (+5V) y J1-1 (GND) directo a los pines 2/4 y 6 de la Pi. Es el método que usa el resto de la guía.
 
-Ver el detalle completo, con las dos variantes (riel conmutado o standby), en la pestaña **Pi 5**.
+Ver las dos variantes (riel conmutado o standby) en [Raspberry Pi 5](#5-raspberry-pi-5).
 
 ### B — Reductor DC-DC desde +15V standby
 
@@ -714,7 +723,7 @@ Ver el detalle completo, con las dos variantes (riel conmutado o standby), en la
 
 Un módulo reductor (ej. XY-3606) baja el standby +15V a 5V estables. La Pi queda encendida aunque la CRT esté apagada.
 
-Detalle completo en la pestaña **Pi 5**.
+Detalle completo en [Raspberry Pi 5](#5-raspberry-pi-5).
 
 ### C — USB-C directo desde el down converter
 
@@ -768,7 +777,78 @@ El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda 
 
 El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.
 
-## 7. Pruebas antes de cerrar el chasis
+## 7. Montaje con fuente oficial y tarjeta de audio USB
+
+Es la configuración del [ensamblaje interactivo](https://jjaroll.github.io/MacBerry-Pi/#/fase/4). Cambia respecto de las secciones 1 a 5:
+
+| Tema | Cambio |
+|---|---|
+| Energía de la Pi | Fuente oficial de la Pi 5 por USB-C; el cable entra al iMac. Sin cables a los pines 2, 4 y 6. |
+| Bornera DC J1-5 (+5 V) | Queda libre. |
+| Amplificador | Se alimenta desde DC J1-6 (+5 V) y GND (J1-1 o J1-2). |
+| Audio | Tarjeta de audio USB → PAM8403 (punta = L, anillo = R, manga = GND) → J22 J2-7 a J2-10. |
+| Micrófono | Jack J3 de la J22 → entrada de micrófono de la tarjeta, con cable de 3,5 mm macho–macho. |
+| Apagado | `sudo poweroff` y luego desenchufa su fuente, o cablea el botón al header J2 de la Pi ([opción F](#f--cargador-oficial-independiente--botón-sincronizado)). |
+
+La alternativa para los parlantes es el jack del adaptador HDMI→VGA (o un extractor de audio HDMI); ninguno de los dos tiene entrada de micrófono.
+
+```bash
+wpctl status                          # busca el ID de la tarjeta USB
+wpctl set-default <ID-salida-USB>
+wpctl set-default <ID-entrada-USB>
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 40%
+speaker-test -c 2 -t wav -l 1
+arecord -l                            # número de la tarjeta de captura
+arecord -D plughw:1,0 -f cd -d 5 prueba.wav && aplay prueba.wav
+```
+
+## 8. Botones de la placa IO (diseño propuesto)
+
+> ⚠️ **Sin probar.** El botón ▶ funciona con el firmware actual; el segundo botón necesita un programa en la Pi que todavía no está escrito.
+
+La placa pequeña de botones del panel IO se conecta por P3 (4 pines; el orden no está documentado, mídelo con continuidad antes de soldar).
+
+| Origen | Destino | Nota |
+|---|---|---|
+| ▶ | J20 J1-1 (PWR_BTN) | La J20 ya tiene pull-up de 10 kΩ; el botón solo cierra a GND |
+| COM | J20 J3-6 (GND) | La J1 no tiene GND |
+| Botón 2 | Pi pin 11 (GPIO17) | Pull-up interno de la Pi |
+| Pi pin 9 (GND) | J20 J3-6 | Tierra común |
+| Pi pin 8 (GPIO14 TXD) | J20 J5-3 | Directo |
+| J20 J5-5 (TX) | divisor → Pi pin 10 (GPIO15 RXD) | 2,2 kΩ en serie y 3,3 kΩ a GND (también sirve el de 1 kΩ / 2 kΩ) |
+
+Gestos propuestos:
+
+| Botón y gesto | Acción | Quién |
+|---|---|---|
+| ▶ corto | CRT encendido o apagado (al encender: relé, init y ajustes guardados) | ATmega |
+| ▶ dos veces, con pausa | Re-init completo | ATmega |
+| Botón 2 corto | Siguiente preset | Pi |
+| Botón 2 largo (1 s) | Modo ajuste | Pi |
+| En ajuste: corto / doble | +1 / −1 del parámetro | Pi |
+| En ajuste: largo | Siguiente parámetro | Pi |
+| En ajuste: 3 s | Guarda el preset y sale | Pi |
+
+- Si el header de botón de la Pi está en paralelo con el botón frontal (opción F), ▶ también accionaría la Pi: omite ese hilo para que ▶ controle solo la CRT.
+- El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
+- La EEPROM guarda un solo perfil: los presets viven en la Pi.
+
+## 9. Programar el ATmega
+
+El ATmega328P-PU de la J20 se graba de cualquiera de estas formas ([paso a paso](https://jjaroll.github.io/MacBerry-Pi/#/fase/5)):
+
+1. En el zócalo de un Arduino Uno, y luego se traslada a la J20.
+2. Por J3 (ISP) con un Arduino Uno como programador ([pines](#3-pines-por-conector)).
+3. En protoboard, con el instalador [`instalar_macberrypi`](../utilidades/instalar_macberrypi), que instala las herramientas, compila, graba y comprueba:
+
+```bash
+cd utilidades/instalar_macberrypi
+python3 instalar_macberrypi.py        # en Windows: python
+```
+
+Con las opciones 1 y 2 sube antes `BUFFER_LENGTH` y `TWI_BUFFER_LENGTH` a 128. El instalador lo hace en una copia propia de `Wire`.
+
+## 10. Pruebas antes de cerrar el chasis
 
 ### Antes de energizar
 
@@ -789,6 +869,8 @@ El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — 
 
 ### Con la Pi conectada
 
+- [ ] Con fuente oficial: el cable entra al iMac sin quedar tenso ni rozar la CRT.
+- [ ] Con tarjeta USB: `arecord` graba el micrófono del iMac (si no, cambia el modo de los jumpers de la J22).
 - [ ] vcgencmd get_throttled devuelve 0x0 con CPU y USB bajo carga.
 - [ ] Imagen estable a 1024×768 y 75 Hz.
 - [ ] Audio en ambos parlantes, sin zumbido.

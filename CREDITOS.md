@@ -34,6 +34,7 @@ Tomados del README de qbancoffee:
 - Traducción de la serigrafía y comentarios de las 3 placas, y firma.
 - Diseño del **PCB master unificado** (v5), con bolsillos, terminales equivalentes a las borneras, rutas, Gerber, DXF/SVG y logos.
 - Visores 3D y mapas de cableado.
+- Guía interactiva y el instalador `instalar_macberrypi`.
 
 Parte del diseño del master (enrutado, verificación geométrica, Gerber, visores) se desarrolló con ayuda de Claude (Anthropic).
 

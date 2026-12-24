@@ -51,7 +51,7 @@ DC:{key:'dc',name:'Down Converter · Distribución de energía',mask:'#1d1e21',l
 const ORI={J20:{JP1:'Cerrar con estaño',JP2:'Cerrar con estaño',JP3:'Cerrar con estaño (detección de V-SYNC)',R1:'Sin polaridad · 10 kΩ',R2:'Sin polaridad · 10 kΩ',R3:'Sin polaridad · 10 kΩ',R4:'Sin polaridad · 220 Ω',D1:'Franja (cátodo) hacia el pad cuadrado, abajo',D2:'Franja (cátodo) hacia el pad cuadrado, abajo',C1:'Sin polaridad',C2:'Sin polaridad',U1:'Muesca hacia arriba · pin 1 = pad cuadrado',U2:'Muesca hacia arriba · pin 1 = pad cuadrado',J3:'Pin 1 = pad cuadrado',J5:'Pin 1 = pad cuadrado'},J22:{JP1:'Abierto (opción A)',JP2:'Central con «3» (opción A)',JP3:'No soldar',R1:'Sin polaridad · 220 Ω',R2:'Sin polaridad · 220 Ω',R3:'Sin polaridad · 2,2 kΩ'},DC:{JP1:'Central con +5V (izq.) o +12V (der.)',TP1:'TACHO',TP2:'PWM'}};
 const PINS={
 J20:[['J1 · bornera (borde izq., arriba→abajo)',[['1','BOTON ENC.','← J22 J2-4'],['2','SENSE','libre'],['3','−10V','libre'],['4','PROT','libre'],['5','DCO','← Down Conv. J2-1'],['6','LED ENC.C. (LP)','← J22 J2-3']]],
-['J5 · 2×3',[['1','SDA (computador)','Pi pin 3'],['2','SCL (computador)','Pi pin 5'],['3','RX serie','opcional'],['4','PB0','—'],['5','TX serie','opcional'],['6','PB1','—']]],
+['J5 · 2×3',[['1','SDA (computador)','EDID, sin cable'],['2','SCL (computador)','EDID, sin cable'],['3','RX serie','opcional'],['4','PB0','—'],['5','TX serie','opcional'],['6','PB1','—']]],
 ['J3 · ICSP',[['1','MISO',''],['2','5V',''],['3','SCK',''],['4','MOSI',''],['5','RESET',''],['6','GND','Pi pin 9']]],
 ['J2 · arnés de video 2×10',[['1','IVAD SDA',''],['2','IVAD SCL',''],['3–4','GND',''],['5','DCO',''],['6','5V trickle',''],['7','PROT',''],['8','−10V',''],['9','H-SYNC',''],['11','V-SYNC',''],['10/12','LP',''],['13/15/17','Azul/Verde/Rojo',''],['19','LINE SENSE',''],['pares','GND','']]]],
 J22:[['J2 · bornera (izq.→der.)',[['1','+AC (24 V AC)','→ DC J2 +AC'],['2','−AC','→ DC J2 −AC'],['3','LED verde','→ J20 J1-6'],['4','Botón','→ J20 J1-1'],['5','LED ámbar','opcional'],['6','GND','—'],['7','−L','← PAM8403 L−'],['8','+L','← PAM8403 L+'],['9','−R','← PAM8403 R−'],['10','+R','← PAM8403 R+']]],
@@ -187,9 +187,9 @@ const P={};const pin=(id,x,y,lab,anchor)=>P[id]={x,y,lab,anchor};
 ['+AC','−AC','LED V','BOTÓN','LED Á','GND','−L','+L','−R','+R'].forEach((l,i)=>pin('J22.'+(i+1),80+i*46,300,l,'b'));
 pin('J22.J1',315,110,'J1 2×13 (abajo)','t');pin('J22.J3',580,240,'J3 mic','r');pin('J22.J4',130,110,'J4 audífonos','t');
 ['BOTON ENC.','SENSE','−10V','PROT','DCO','LED ENC.C.'].forEach((l,i)=>pin('J20.'+(i+1),820,175+i*38,'J1-'+(i+1)+' '+l,'l'));
-pin('J20.J2',960,110,'J2 2×10 (abajo)','t');pin('J20.J4',1100,245,'J4 DB15','r');pin('J20.GND',860,400,'J3-6 GND','b');pin('J20.SCL',930,400,'J5-2 SCL','b');pin('J20.SDA',1000,400,'J5-1 SDA','b');
+pin('J20.J2',960,110,'J2 2×10 (abajo)','t');pin('J20.J4',1100,245,'J4 DB15','r');pin('J20.GND',860,400,'J3-6 GND','b');
 pin('CNV.VGA',1220,245,'VGA','l');pin('CNV.HDMI',1330,290,'HDMI','b');
-pin('PI.HDMI',1330,430,'micro-HDMI 0','t');pin('PI.3',1220,470,'pin 3 SDA','l');pin('PI.5',1220,500,'pin 5 SCL','l');pin('PI.9',1220,530,'pin 9 GND','l');pin('PI.11',1220,560,'pin 11 GPIO17','l');
+pin('PI.HDMI',1330,430,'micro-HDMI 0','t');pin('PI.9',1220,530,'pin 9 GND','l');pin('PI.16',1220,560,'pin 16 GPIO23','l');
 pin('PI.C',1280,700,'USB-C','b');pin('PSU.out',1100,960,'USB-C','t');pin('PI.USB',1490,700,'USB-A','b');
 ['L−','L+','R−','R+'].forEach((l,i)=>pin('PAM.'+l,740+i*50,530,l,'t'));pin('PAM.IL',970,580,'IN L','r');pin('PAM.IG',970,615,'IN G','r');pin('PAM.IR',970,650,'IN R','r');pin('PAM.5V',760,700,'+5V','b');pin('PAM.G',820,700,'GND','b');
 pin('USB.L',1180,815,'L','l');pin('USB.G',1180,840,'G','l');pin('USB.R',1180,865,'R','l');pin('USB.MIC',1400,790,'MIC IN','t');pin('USB.USB',1480,840,'USB','r');
@@ -216,10 +216,8 @@ const W=[
  {id:'F1',c:'dc',a:'DC.M1',b:'FAN.in',sig:'Ventilador (5 o 12 V según JP1)',cab:'Conector 4 pines',n:'Un segundo ventilador puede ir a J1 +12V (pin 3/4) y GND compartido con doble puntera.',pts:[]},
  {id:'V1',c:'vid',a:'PI.HDMI',b:'CNV.HDMI',sig:'HDMI',cab:'micro-HDMI → HDMI',n:'Usa el puerto HDMI 0 (junto a la USB-C).',pts:[]},
  {id:'V2',c:'vid',a:'CNV.VGA',b:'J20.J4',sig:'VGA + EDID (DDC)',cab:'VGA macho–macho corto',n:'Con JP1/JP2 cerrados el EDID viaja por este cable. Fuerza el modo en cmdline.txt (video=HDMI-A-1:…).',pts:[]},
- {id:'D1',c:'dat',a:'J20.SDA',b:'PI.3',sig:'I²C SDA',cab:'Dupont',n:'Opcional: ajustes del CRT desde la Pi.',opt:1,pts:[[1000,470]]},
- {id:'D2',c:'dat',a:'J20.SCL',b:'PI.5',sig:'I²C SCL',cab:'Dupont',n:'Opcional.',opt:1,pts:[[930,500]]},
  {id:'D3',c:'gnd',a:'J20.GND',b:'PI.9',sig:'GND de referencia I²C',cab:'Dupont',n:'J5 no tiene GND: se toma de J3-6.',opt:1,pts:[[860,530]]},
- {id:'D4',c:'ctl',a:'J22.5',b:'PI.11',sig:'LED ámbar (estado)',cab:'Dupont',n:'Opcional: R2 de 220 Ω ya limita la corriente con 3,3 V.',opt:1,pts:[[264,340],[700,340],[700,500],[1150,500],[1150,560]]},
+ {id:'D4',c:'ctl',a:'J22.5',b:'PI.16',sig:'LED ámbar (estado)',cab:'Dupont',n:'Opcional: R2 de 220 Ω ya limita la corriente con 3,3 V.',opt:1,pts:[[264,340],[700,340],[700,500],[1150,500],[1150,560]]},
  {id:'U1',c:'dat',a:'PI.USB',b:'USB.USB',sig:'USB',cab:'USB-A',n:'',pts:[[1490,840]]},
  {id:'U2',c:'aud',a:'USB.L',b:'PAM.IL',sig:'Audio L',cab:'3,5 mm → pigtail (punta)',n:'',pts:[[1090,815],[1090,580]]},
  {id:'U3',c:'gnd',a:'USB.G',b:'PAM.IG',sig:'Audio GND',cab:'3,5 mm (manga)',n:'',pts:[[1070,840],[1070,615]]},
