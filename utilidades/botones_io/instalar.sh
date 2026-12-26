@@ -13,7 +13,7 @@ paquetes="python3-evdev"
 sudo apt-get update
 sudo apt-get install -y $paquetes
 
-# Botón frontal: una pulsación apaga la Pi
+# Botón frontal: mantener 2 s apaga la Pi
 sudo install -D -m 644 macberry_poder.py /usr/local/lib/macberry/macberry_poder.py
 sudo install -m 644 macberry-poder.service /etc/systemd/system/
 sudo systemctl daemon-reload
@@ -29,6 +29,9 @@ if [ "$modo" = io ]; then
   cp macberry_botones.py ~/macberry/
   cp macberry-botones.service ~/.config/systemd/user/
   systemctl --user enable macberry-botones
+  sudo install -D -m 644 50-macberry-reposo.rules /etc/polkit-1/rules.d/50-macberry-reposo.rules
+  grep -qs deep /sys/power/mem_sleep ||
+    echo "AVISO: el reposo (▶ dos veces) necesita activar la suspensión a RAM; ver LEEME.md."
   grep -q '^dtparam=uart0=on' /boot/firmware/config.txt ||
     printf '\n[all]\ndtparam=uart0=on\n' | sudo tee -a /boot/firmware/config.txt >/dev/null
   sudo cp -n /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak

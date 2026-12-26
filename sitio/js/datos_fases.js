@@ -290,10 +290,10 @@ MB.FASES = [
     { t: "chk", id: "antes", tit: "Antes de enchufar el iMac", i: [["an1", "ATmega programado con imacG3IvadInit (buffers a 128) y bien orientado en su zócalo."], ["an2", "Headers J2 de la J20 y J1 de la J22 soldados por la cara inferior y enchufados."], ["an3", "JP3 soldado en la J20 (apagado automático por VSYNC). En la J22, JP3 sin soldar."], ["an4", "Tornillos de montaje de las tres placas con continuidad a GND del chasis."], ["an5", "Sin corto entre +5 V y GND en la bornera J1 de la placa DC."], ["an6", "Salidas del amplificador cableadas sin unir ningún «−» a GND."], ["an7", "La Pi **no** está conectada todavía a los rieles."]] }
   ] },
   { id: "7.7", t: "Opcional: botones del panel IO", b: [
-    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. El ATmega no necesita código nuevo; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
+    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. ▶ necesita el firmware del repositorio; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
     { t: "w", w: "mod", m: "bot", v: "all" },
     { t: "h", x: "Instalar el programa en la Pi" },
-    { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. Con ▶ conectado, el botón frontal necesita los dos diodos del paso 9.7. Si tu Pi aún no tiene sistema, completa antes la fase 9." },
+    { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. ▶ va a J5-4 (COM a J3-6); el botón frontal lleva su diodo D2 (paso 9.7). Si tu Pi aún no tiene sistema, completa antes la fase 9." },
     { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh io\nsudo reboot" },
     { t: "ok", x: "Con la CRT encendida, una pulsación corta del botón 2 muestra «Preset: Juegos». Si no, revisa `systemctl --user status macberry-botones`." }
   ] }
@@ -306,7 +306,7 @@ MB.FASES = [
     { t: "w", w: "multi" }
   ] },
   { id: "8.2", t: "Botón, LED y sonido", b: [
-    { t: "num", i: ["Con el iMac enchufado, pulsa y **suelta** el botón (el firmware actúa al soltar).", "Debes oír la CRT activarse (el chasquido/zumbido de alta tensión) y ver el **LED verde** encendido.", "Mide los rieles de la placa DC (paso anterior).", "Pulsa de nuevo para apagar: la CRT se apaga y el LED también."] },
+    { t: "num", i: ["Con el iMac enchufado, pulsa y **suelta** el botón.", "Debes oír la CRT activarse (el chasquido/zumbido de alta tensión) y ver el **LED verde** encendido.", "Mide los rieles de la placa DC (paso anterior).", "Para apagar, mantén el botón **2 s**: la CRT se apaga y el LED también."] },
     { t: "ok", x: "El LED verde se enciende al soltar el botón, la CRT hace su sonido y aparecen +3,3, +5 y +12 V en la bornera J1 de la placa DC." },
     { t: "fallo", x: "Si no pasa nada, ve a **Diagnóstico → «La CRT no enciende al pulsar el botón»**." },
     { t: "img", s: MB.img("analog_board_on.jpg"), a: "Señal de la placa analógica encendida", p: "Osciloscopio con la placa analógica encendida (proyecto original)." }
@@ -321,7 +321,7 @@ MB.FASES = [
 { id: 9, ico: "9", t: "Configurar la Raspberry Pi 5", r: "Sistema operativo, modo de video, UART, audio y alimentación.", pasos: [
   { id: "9.1", t: "Instala el sistema", b: [
     { t: "num", i: ["Graba **Raspberry Pi OS** en la microSD con Raspberry Pi Imager. Activa SSH y la red en las opciones del Imager.", "Arranca la Pi con un **monitor normal** por micro-HDMI 0 y deja todo configurado antes de llevarla al iMac.", "Actualiza: `sudo apt update && sudo apt full-upgrade`."] },
-    { t: "aviso", n: "consejo", x: "El apagado con una sola pulsación del botón frontal (paso 9.7) funciona igual con escritorio o con Lite." }
+    { t: "aviso", n: "consejo", x: "El apagado con el botón frontal mantenido (paso 9.7) funciona igual con escritorio o con Lite." }
   ] },
   { id: "9.2", t: "Fija el modo de video", b: [
     { t: "p", x: "Con la Pi 5 el modo se fija en `cmdline.txt` (las directivas `hdmi_*` antiguas se ignoran con [[KMS]]). El generador crea los textos a tu medida:" },
@@ -353,17 +353,17 @@ MB.FASES = [
     { t: "ok", x: "Audio en ambos parlantes, sin zumbido." }
   ] },
   { id: "9.7", t: "Botón frontal: encender y apagar todo", si: { alim: "F" }, b: [
-    { t: "p", x: "Con un diodo, el botón frontal acciona a la vez la CRT y la Pi. Si además conectas el botón ▶ del panel IO (paso 7.7), se necesitan dos diodos para que ▶ controle solo la CRT. **No unas J2 directo con J20 J1-1**: ese punto está a 5 V." },
+    { t: "p", x: "El botón frontal acciona la CRT y, a través del diodo D2, la Pi: pulsación corta enciende o despierta; mantenido 2 s apaga ambas. ▶ (paso 7.7) va aparte, a J5-4. **No unas J2 directo con J20 J1-1**: ese punto está a 5 V." },
     { t: "w", w: "mod", m: "fro", v: "all" },
     { t: "h", x: "Instalar los programas en la Pi" },
-    { t: "p", x: "El ATmega no necesita código nuevo. El instalador configura la Pi para que espere el botón, se apague con una pulsación y toque un sonido al arrancar." },
+    { t: "p", x: "El ATmega necesita el firmware de este repositorio (fase 5). El instalador configura la Pi para que espere el botón, se apague al mantenerlo y toque un sonido al arrancar. Para el reposo con ▶ usa `instalar.sh io` y activa la suspensión a RAM (ver `utilidades/botones_io/LEEME.md`)." },
     { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh\nsudo reboot" },
-    { t: "ok", x: "Con todo apagado y el iMac enchufado, la Pi no arranca sola. Una pulsación del botón frontal enciende la CRT y arranca la Pi; otra apaga ambas." },
+    { t: "ok", x: "Con todo apagado y el iMac enchufado, la Pi no arranca sola. Una pulsación corta del botón frontal enciende la CRT y arranca la Pi; mantenerlo 2 s apaga ambas." },
     { t: "aviso", n: "info", x: "El amplificador se alimenta desde los pines 4 (+5 V) y 6 (GND) de la Pi. Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse." },
     { t: "tabla", c: ["Evento", "CRT", "Pi"], f: MB.ALIM_EVENTOS_F }
   ] },
   { id: "9.8", t: "Apagado correcto", b: [
-    { t: "aviso", n: "aviso", x: "Apaga siempre con `sudo poweroff`. Sin señal de video, el ATmega apaga la CRT y los rieles en unos **3 minutos** (requiere JP3 soldado)." },
+    { t: "aviso", n: "aviso", x: "Apaga manteniendo el botón frontal 2 s o con `sudo poweroff`. Sin señal de video, el ATmega apaga la CRT y los rieles en unos **3 minutos** (requiere JP3 soldado)." },
     { t: "aviso", n: "info", x: "Con la opción A, si pulsas el botón con la Pi encendida le cortas la energía de golpe. Evítalo." }
   ] }
 ] },

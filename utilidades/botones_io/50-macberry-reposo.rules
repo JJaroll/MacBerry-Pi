@@ -1,0 +1,6 @@
+// MacBerry Pi G3: permite que el programa del botón 2 ponga la Pi en reposo
+polkit.addRule(function (action, subject) {
+    if (action.id.indexOf("org.freedesktop.login1.suspend") === 0 && subject.isInGroup("sudo")) {
+        return polkit.Result.YES;
+    }
+});

@@ -79,7 +79,6 @@ byte powerButtonPin = 3;
 
 //define state variables
 byte externalCircuitState = LOW;
-byte buttonState = LOW;
 
 //vsync pin
 byte vsyncPin = 10;
@@ -88,8 +87,15 @@ byte vsyncPin = 10;
 //vsync power off countdown in seconds
 byte vsync_off_time = 180;
 
+//IO panel play button: PB0 (J5 pin 4) to GND
+byte playButtonPin = 8;
+
+//button timing in milliseconds
+const unsigned long DEBOUNCE_MS = 30;
+const unsigned long DOUBLE_PRESS_MS = 400;
+const unsigned long LONG_PRESS_MS = 2000;
+
 //counters
-byte buttonPressedTime = 0;
 byte vsyncDetect = 0;
 unsigned long currentTime = 0;
 unsigned long startTime = 0;
@@ -108,7 +114,7 @@ void setup() {
   pinMode(solid_state_relay_Pin, OUTPUT);
   pinMode(powerButtonPin, INPUT);
   pinMode(vsyncPin, INPUT);//this pin is used to monitor VSYNC.
-  pinMode(8, INPUT);//this pin is on the J5 connector for general use PB0.
+  pinMode(playButtonPin, INPUT_PULLUP);//IO panel play button, PB0 on J5.
   pinMode(9, INPUT);//this pin is on the J5 connector for general use PB1.
 
   EEPROMwl.begin(CONFIG_EEPROM_VERSION, CONFIG_EEPROM_SLOTS + 1);
@@ -144,8 +150,6 @@ void setup() {
    listens for characters on the serial port to make screen adjustments.
 */
 void loop() {
-
-  buttonState = digitalRead(powerButtonPin);
 
   // do stuff only when the CRT is on
   if ( externalCircuitState == HIGH ) {
@@ -185,44 +189,92 @@ void loop() {
   }//end if
 
 
-  if (buttonState == LOW )
-  {
-    if (buttonPressedTime <= 10) {
-      buttonPressedTime++;
-    }//end if
-
-
-
-  }
-  else
-  {
-    //buttonPressedTime = 0;
-
-  }
-
-  //turn everything off if button is pressed for 10 ms
-  if (buttonPressedTime > 0 && externalCircuitState == HIGH && buttonState == HIGH) {
-    externalCircuitOff();
-    buttonPressedTime = 0;
-
-  }
-
-  //turn everything on if button is pressed for 10 ms
-  if (buttonPressedTime > 0 && externalCircuitState == LOW  && buttonState == HIGH) {
-    externalCircuitOn();
-    buttonPressedTime = 0;
-    startTime = millis();
-    currentTime = millis();
-    vsyncDetect = vsync_off_time;
-
-  }
-
-
-
+  frontButton();
+  playButton();
 
 }//end loop
 
 
+
+// Turn the CRT on and restart the no-VSYNC countdown
+void crtOn() {
+  externalCircuitOn();
+  startTime = currentTime = millis();
+  vsyncDetect = vsync_off_time;
+}
+
+// Front button (J1-1): short press turns the CRT on, long press turns it off.
+// The Raspberry Pi reads the same button through its J2 header.
+void frontButton() {
+  static bool down = false, done = false;
+  static unsigned long since = 0;
+  bool pressed = digitalRead(powerButtonPin) == LOW;
+
+  if (pressed && !down) {
+    down = true;
+    done = false;
+    since = millis();
+  }//end if
+
+  if (down && pressed && !done && externalCircuitState == HIGH && millis() - since >= LONG_PRESS_MS) {
+    externalCircuitOff();
+    done = true;
+  }//end if
+
+  if (down && !pressed && millis() - since >= DEBOUNCE_MS) {
+    down = false;
+    if (!done && externalCircuitState == LOW && millis() - since < LONG_PRESS_MS) {
+      crtOn();
+    }//end if
+  }//end if
+}
+
+// Play button of the IO panel (PB0, J5-4 to GND):
+// short press = CRT on/off, double press = CRT off and Pi to sleep,
+// long press = IVAD re-init.
+void playButton() {
+  static bool down = false, done = false, pending = false;
+  static unsigned long since = 0, releasedAt = 0;
+  bool pressed = digitalRead(playButtonPin) == LOW;
+
+  if (pressed && !down && millis() - releasedAt >= DEBOUNCE_MS) {
+    down = true;
+    done = false;
+    since = millis();
+  }//end if
+
+  if (down && pressed && !done && millis() - since >= LONG_PRESS_MS) {
+    done = true;
+    pending = false;
+    if (externalCircuitState == HIGH) {
+      externalCircuitOff();
+      delay(500);
+      crtOn();
+    }//end if
+  }//end if
+
+  if (down && !pressed && millis() - since >= DEBOUNCE_MS) {
+    down = false;
+    releasedAt = millis();
+    if (!done && pending) {
+      pending = false;
+      externalCircuitOff();
+      Serial.println(F("MB:REPOSO"));
+    } else if (!done) {
+      pending = true;
+    }//end if
+  }//end if
+
+  // a single press acts once the double press window has passed
+  if (pending && !down && millis() - releasedAt > DOUBLE_PRESS_MS) {
+    pending = false;
+    if (externalCircuitState == HIGH) {
+      externalCircuitOff();
+    } else {
+      crtOn();
+    }//end if
+  }//end if
+}
 
 void handleSerial(char incoming) {
   /*

@@ -81,7 +81,7 @@ MB.CABLES = [
     notas: ["La placa analógica activa DCO cuando la CRT enciende. La J20 solo lo lleva a su bornera.", "Sin este cable no aparecen +3,3, +5 ni +12 V y la Pi no arranca."] },
   { id: "c_btn", cat: "Control", titulo: "Botón de encendido", ruta: "indiv", desde: "Placa J22, J2-4", hacia: "Placa J20, J1-1", cable: "24–26 AWG",
     filas: [["J22 J2-4", "J20 J1-1", "chasis J22-17 → ATmega D3"]],
-    notas: ["El botón cierra a GND (común en chasis J22-18). La J20 tiene pull-up de 10 kΩ al 5 V trickle.", "El firmware actúa **al soltar** el botón: alterna CRT encendida y apagada."] },
+    notas: ["El botón cierra a GND (común en chasis J22-18). La J20 tiene pull-up de 10 kΩ al 5 V trickle.", "Con la CRT apagada, una pulsación corta la enciende. Con la CRT encendida, mantenerlo 2 s la apaga."] },
   { id: "c_led", cat: "Control", titulo: "LED verde de encendido", ruta: "indiv", desde: "Placa J20, J1-6", hacia: "Placa J22, J2-3", cable: "24–26 AWG",
     filas: [["J20 J1-6", "J22 J2-3", "relé → R1 220 Ω → chasis J22-19"]],
     notas: ["Con la CRT encendida la línea queda en 5 V; apagada, en GND.", "La resistencia ya está en la J22: no agregues otra."] },
@@ -149,7 +149,7 @@ MB.PINES = [
   { id: "j20j4", titulo: "Placa J20 · J4, VGA DB15 hembra", sub: "Entrada de video desde el adaptador.", cab: ["Pin", "Señal", "Destino"],
     filas: [["1 / 2 / 3", "Rojo / verde / azul", "chasis J20-17 / 15 / 13"], ["4, 11", "NC", "—"], ["5–8, 10", "GND", "GND"], ["9", "+5 V del equipo", "ATmega vía D2"], ["12", "SDA DDC", "ATmega A4 vía JP1"], ["13", "H-SYNC", "chasis J20-9"], ["14", "V-SYNC", "chasis J20-11, D10 vía JP3"], ["15", "SCL DDC", "ATmega A5 vía JP2"]] },
   { id: "j20j5", titulo: "Placa J20 · J5, header 2×3", sub: "Serial y pines libres del ATmega. Niveles de 5 V.", cab: ["Pin", "Señal", "Uso"],
-    filas: [["1", "SDA equipo (A4)", "EDID"], ["2", "SCL equipo (A5)", "EDID"], ["3", "RX serial (D0)", "← Pi pin 8"], ["4", "PB0 (D8)", "libre"], ["5", "TX serial (D1)", "→ divisor → Pi pin 10"], ["6", "PB1 (D9)", "libre"]] },
+    filas: [["1", "SDA equipo (A4)", "EDID"], ["2", "SCL equipo (A5)", "EDID"], ["3", "RX serial (D0)", "← Pi pin 8"], ["4", "PB0 (D8)", "← ▶ del panel IO (opcional)"], ["5", "TX serial (D1)", "→ divisor → Pi pin 10"], ["6", "PB1 (D9)", "libre"]] },
   { id: "j20j3", titulo: "Placa J20 · J3, programación ISP", sub: "Arduino Uno con el sketch ArduinoISP. La placa se alimenta del 5 V trickle del iMac (el diagrama no conecta 5 V).", cab: ["J3", "Señal", "Arduino Uno"],
     filas: [["1", "MISO", "D12"], ["2", "5 V trickle", "no conectar"], ["3", "SCK", "D13"], ["4", "MOSI", "D11"], ["5", "RESET", "D10"], ["6", "GND", "GND (y referencia del UART)"]] },
   { id: "j20rel", titulo: "Placa J20 · relé LCC110 y jumpers", sub: "Relé de estado sólido 1 Form C (esquemático Rev 3).", cab: ["Ref.", "Función", "Nota"],
@@ -209,19 +209,19 @@ MB.ALIM = [
     txt: "La fuente oficial alimenta la Pi por USB-C, sin cables a los pines 2 y 4. Se puede apagar con `sudo poweroff`. Para que el botón frontal encienda y apague también la Pi, únelo al header J2 a través de un diodo Schottky (ánodo en J2, barra hacia el botón) e instala los programas del paso 9.7. Nunca lo conectes directo: la J20 mantiene ese punto a 5 V.",
     pro: ["Sin cortes bruscos", "Alimentación completa, sin aviso de energía limitada"], con: ["Necesita una segunda entrada de corriente dentro del iMac", "El apagado de la CRT por falta de VSYNC sigue funcionando"] }
 ];
-MB.ALIM_EVENTOS_F = [["1.ª pulsación, todo apagado", "enciende (secuencia normal del ATmega)", "J2 la recibe a través del diodo → arranca"], ["2.ª pulsación, todo encendido", "apaga la CRT de inmediato", "`macberry_poder.py` la apaga por software"], ["Pi termina de apagarse", "sin cambios", "queda «apagada pero alimentada», lista para el próximo toque"]];
+MB.ALIM_EVENTOS_F = [["Pulsación corta, todo apagado", "enciende", "arranca (a través de D2)"], ["Pulsación corta, CRT apagada", "enciende", "sigue encendida o despierta del reposo"], ["Mantenido 2 s", "se apaga", "`macberry_poder.py` la apaga por software"], ["Dos pulsaciones cortas en ▶", "se apaga", "queda en reposo; despierta con una corta del frontal"]];
 
 /* ---------- Secuencia de encendido ---------- */
 MB.SECUENCIA = [
   { t: "Reposo", x: "Con el iMac enchufado, la placa analógica entrega 5 V trickle al ATmega y 24 VAC al down converter. Solo están activos los rieles standby." },
-  { t: "Presionas el botón", x: "La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. El firmware actúa cuando lo **sueltas**." },
+  { t: "Presionas el botón", x: "La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. Con la CRT apagada, una pulsación corta la enciende al soltar." },
   { t: "Relé y LED verde", x: "D7 activa el relé LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3." },
   { t: "DCO habilita energía", x: "La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3,3, +5 y +12 V." },
   { t: "Inicialización del IVAD", x: "500 ms después, el ATmega envía la secuencia I²C por D4 y D5 (chasis J20-1 y 2; direcciones 0x46 y 0x53) y carga los ajustes guardados." },
   { t: "Arrancan la Pi y el amplificador", x: "La Pi ya tiene energía de su fuente y alimenta el PAM8403 por los pines 4 y 6. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos." },
   { t: "Imagen", x: "HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC." },
   { t: "Sonido", x: "Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16)." },
-  { t: "Apagado", x: "Apaga la Pi con `sudo poweroff`. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente: para volver a arrancarla, desenchúfala y enchúfala." }
+  { t: "Apagado", x: "Mantén el botón frontal 2 s: se apagan la CRT y la Pi. La Pi sigue alimentada por su fuente y vuelve a arrancar con una pulsación corta." }
 ];
 
 /* ---------- Teclas de calibración ---------- */

@@ -27,7 +27,7 @@ const NODES = [
    lines:["24 VAC de entrada","DCO habilita rieles","+3.3 / +5 / +12 V","+8 / +15 V standby"],
    desc:"Fuente original del iMac. Convierte 24 VAC en voltajes de placa madre. Los rieles standby existen siempre; +3.3, +5 y +12 V solo se activan con DCO."},
   {id:"bJ20", kind:"board", x:300, y:30, w:240, h:225, title:"Placa J20", sub:"Rev 3, ATmega328P y relé LCC110",
-   ports:[{y:100,l:"J1-1  Botón"},{y:124,l:"J1-5  DCO"},{y:148,l:"J1-6  LED"},{y:176,l:"J4  VGA DB15"},{y:204,l:"J5  UART"}],
+   ports:[{y:100,l:"J1-1  Botón"},{y:124,l:"J1-5  DCO"},{y:148,l:"J1-6  LED"},{y:176,l:"J4  VGA DB15"},{y:204,l:"J5  UART y ▶"}],
    desc:"El cerebro: el ATmega inicializa el IVAD por I2C (0x46 y 0x53), responde EDID en 0x50, lee el botón y enciende la CRT con el relé LCC110. Vive del 5 V trickle, así que funciona con la CRT apagada. El header J2 va soldado por la cara inferior."},
   {id:"bJ22", kind:"board", x:300, y:280, w:240, h:210, title:"Placa J22", sub:"Rev 2, bornera J2 y jack de mic",
    ports:[{y:352,l:"J2-1/2  24 VAC"},{y:374,l:"J2-3  LED verde"},{y:396,l:"J2-4  Botón"},{y:418,l:"J2-5  LED ámbar"},{y:440,l:"J2-6  GND",free:true},{y:466,l:"J2-7…10  Parlantes"}],
@@ -43,7 +43,7 @@ const NODES = [
    desc:"Clase D estéreo de 5 V, hasta 3 W por canal en 4 Ω: calza con los parlantes originales de 28 mm. Sus salidas son BTL, así que ningún terminal de parlante va a GND."},
   {id:"io", kind:"module", x:680, y:575, w:190, h:150, titleDy:54, title:"Panel IO", sub:"botones ▶ y 2 (P3)",
    labels:[{x:694,y:604,t:"▶",a:"start"},{x:856,y:694,t:"botón 2",a:"end"}],
-   desc:"Placa de botones del panel IO (opcional, paso 7.7). ▶ enciende y apaga solo la CRT; el botón 2 cambia los ajustes de imagen mediante un programa en la Pi."},
+   desc:"Placa de botones del panel IO (opcional, paso 7.7). ▶ actúa sobre la CRT (dos pulsaciones cortas: Pi en reposo); el botón 2 cambia los ajustes de imagen mediante un programa en la Pi."},
   {id:"pi", kind:"pi", x:950, y:200, w:226, h:400, title:"Raspberry Pi 5", sub:"4 GB",
    ports:[{y:262,l:"J2 encendido"},{y:280,l:"micro-HDMI 0"},{y:470,l:"pines 4/6 → amp."},{y:520,l:"pines 8/10/14"},{y:548,l:"pin 16"},{y:578,l:"pines 11/9"}],
    lines:[{y:360,t:"HDMI 0 junto al USB-C"},{y:380,t:"sin audio analógico"},{y:400,t:"fuente oficial"},{y:418,t:"5 V / 5 A"}],
@@ -103,18 +103,18 @@ const CONNS = [
    from:"Placa J20, headers J5 y J3", to:"Raspberry Pi 5, pines 8, 10 y 14",
    rows:[["J20 J5-5 TX (5 V)","Pi pin 10 GPIO15 RXD","1 kΩ y 2 kΩ, o 2,2 kΩ y 2,2 kΩ (serie y a GND)"],["Pi pin 8 GPIO14 TXD","J20 J5-3 RX","directo"],["Pi pin 14 GND","J20 J3-6 GND","referencia del serial"]],
    cable:"26 AWG, 3 hilos y dos resistencias", notes:["Sin el divisor, los 5 V del ATmega pueden dañar la GPIO de la Pi.","J5 no tiene GND: toma la referencia de J3-6, igual que el adaptador USB-serial de la foto del repo.","115200 baudios en /dev/ttyAMA0. Los comandos están en la vista Pi 5."]},
-  {id:"c-io-play", cat:"ctl", opt:true, a:"bJ20", b:"io", pts:[[540,100],[606,100],[606,600],[680,600]], title:"Botón ▶ del panel IO (opcional)",
-   from:"Placa de botones, P3 (▶ y COM)", to:"Placa J20, J1-1 y J3-6",
-   rows:[["P3 ▶","J20 J1-1","enciende y apaga la CRT"],["P3 COM","J20 J3-6 GND","común de los dos botones"]],
-   cable:"24–26 AWG", notes:["El orden de los pines de P3 no está documentado: mídelo con continuidad antes de soldar.","Con ▶ conectado, intercala el diodo D1 en el cable J22 J2-4 → J20 J1-1 (paso 9.7).","Diseño sin probar en hardware."]},
+  {id:"c-io-play", cat:"ctl", opt:true, a:"bJ20", b:"io", pts:[[540,216],[606,216],[606,600],[680,600]], title:"Botón ▶ del panel IO (opcional)",
+   from:"Placa de botones, P3 (▶ y COM)", to:"Placa J20, J5-4 y J3-6",
+   rows:[["P3 ▶","J20 J5-4 (PB0)","corta: CRT · dos cortas: reposo · 2 s: re-init"],["P3 COM","J20 J3-6 GND","común de los dos botones"]],
+   cable:"24–26 AWG", notes:["El orden de los pines de P3 no está documentado: mídelo con continuidad antes de soldar.","Necesita el firmware del repositorio (paso 9.7). Ya no va a J1-1 ni lleva diodo.","Diseño sin probar en hardware."]},
   {id:"c-io-b2", cat:"ctl", opt:true, a:"io", b:"pi", pts:[[870,690],[910,690],[910,578],[950,578]], title:"Botón 2 del panel IO (opcional)",
    from:"Placa de botones, P3 (botón 2 y COM)", to:"Raspberry Pi 5, pin 11 (GPIO17) y pin 9",
    rows:[["P3 botón 2","Pi pin 11 GPIO17",""],["J20 J3-6 GND","Pi pin 9 GND","tierra común con COM"]],
    cable:"24–26 AWG", notes:["Necesita el programa de la Pi (paso 7.7) y el enlace serie con la J20.","Diseño sin probar en hardware."]},
   {id:"c-front", cat:"ctl", opt:true, a:"bJ22", b:"pi", pts:[[540,396],[576,396],[576,262],[950,262]], title:"Botón frontal a la Pi, con diodo D2",
    from:"Placa J22, J2-4", to:"Raspberry Pi 5, header J2",
-   rows:[["J22 J2-4","Pi J2 (señal)","diodo D2 1N5819: ánodo en J2, barra hacia el botón"],["J22 J2-4","J20 J1-1","con ▶: diodo D1, barra hacia el botón"]],
-   cable:"24–26 AWG y 1 o 2 diodos 1N5819", notes:["No unas J2 directo con J20 J1-1: ese punto está a 5 V.","Sin los botones del panel IO basta con D2. Detalle en el paso 9.7."]},
+   rows:[["J22 J2-4","Pi J2 (señal)","diodo D2 1N5819: ánodo en J2, barra hacia el botón"],["J22 J2-4","J20 J1-1","directo"]],
+   cable:"24–26 AWG y 1 diodo 1N5819", notes:["No unas J2 directo con J20 J1-1: ese punto está a 5 V.","Pulsación corta: enciende la CRT y arranca o despierta la Pi. Mantenido 2 s: apaga ambas. Detalle en el paso 9.7."]},
   {id:"c-amber", cat:"ctl", opt:true, a:"pi", b:"bJ22", pts:[[540,418],[646,418],[646,506],[915,506],[915,548],[950,548]], title:"LED ámbar desde la Pi (opcional)",
    from:"Raspberry Pi 5, pin 16 (GPIO23)", to:"Placa J22, J2-5",
    rows:[["Pi pin 16 GPIO23","J22 J2-5","R2 220 Ω → chasis J22-20"]],
@@ -123,14 +123,14 @@ const CONNS = [
 
 const STEPS = [
   {t:"Reposo", d:"Con el iMac enchufado, la placa analógica entrega 5 V trickle al ATmega y 24 VAC al down converter. Solo están activos los rieles standby.", hl:["p-j20","p-j22","c-ac","p-pav"]},
-  {t:"Presionas el botón", d:"La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. El firmware actúa cuando lo sueltas.", hl:["p-j22","c-btn"]},
+  {t:"Presionas el botón", d:"La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. Con la CRT apagada, una pulsación corta la enciende al soltar.", hl:["p-j22","c-btn"]},
   {t:"Relé y LED verde", d:"D7 activa el LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3.", hl:["p-j20","c-led","p-j22"]},
   {t:"DCO habilita energía", d:"La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.", hl:["p-j20","c-dco","p-pav"]},
   {t:"Inicialización del IVAD", d:"500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.", hl:["p-j20"]},
   {t:"Arrancan la Pi y el amplificador", d:"La Pi ya tiene energía de su fuente oficial y alimenta el PAM8403 por los pines 4 y 6; tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.", hl:["c-5vamp"]},
   {t:"Imagen", d:"HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.", hl:["c-hdmi","c-vga","p-j20"]},
   {t:"Sonido", d:"Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).", hl:["c-aud","c-spk","p-j22"]},
-  {t:"Apagado", d:"Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.", hl:["c-vga","c-btn"]}
+  {t:"Apagado", d:"Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente. Para apagar ambas, mantén el botón frontal 2 s.", hl:["c-vga","c-btn"]}
 ];
 
 const PINS = {
@@ -144,7 +144,7 @@ const PINS = {
   "b-j20":{name:"Placa J20", cards:[
     {t:"J1, bornera de 6", s:"De izquierda a derecha en la serigrafía: LED, DCO, PROT, −10 V, SENSE, botón.", h:["Borne","Señal","Conecta con"], rows:[["1","Botón (D3, pull-up 10 kΩ)","J22 J2-4"],["2","Line sense","libre"],["3","−10 V","libre"],["4","PROT (5 V apaga todo)","libre"],["5","DCO","DC J2-1"],["6","LED de encendido","J22 J2-3"]]},
     {t:"J4, VGA DB15 hembra", s:"Entrada de video desde el adaptador.", h:["Pin","Señal","Destino"], rows:[["1 / 2 / 3","Rojo / verde / azul","chasis J20-17 / 15 / 13"],["4, 11","NC","—"],["5–8, 10","GND","GND"],["9","+5 V del equipo","ATmega vía D2"],["12","SDA DDC","ATmega A4 vía JP1"],["13","H-SYNC","chasis J20-9"],["14","V-SYNC","chasis J20-11, D10 vía JP3"],["15","SCL DDC","ATmega A5 vía JP2"]]},
-    {t:"J5, header 2×3", s:"Serial y pines libres del ATmega. Niveles de 5 V.", h:["Pin","Señal","Uso"], rows:[["1","SDA equipo (A4)","EDID"],["2","SCL equipo (A5)","EDID"],["3","RX serial (D0)","← Pi pin 8"],["4","PB0 (D8)","libre"],["5","TX serial (D1)","→ divisor → Pi pin 10"],["6","PB1 (D9)","libre"]]},
+    {t:"J5, header 2×3", s:"Serial y pines libres del ATmega. Niveles de 5 V.", h:["Pin","Señal","Uso"], rows:[["1","SDA equipo (A4)","EDID"],["2","SCL equipo (A5)","EDID"],["3","RX serial (D0)","← Pi pin 8"],["4","PB0 (D8)","← ▶ del panel IO (opcional)"],["5","TX serial (D1)","→ divisor → Pi pin 10"],["6","PB1 (D9)","libre"]]},
     {t:"J3, programación ISP", s:"Arduino Uno con el sketch ArduinoISP, según el diagrama del repo. Ese diagrama no conecta 5 V: la placa se alimenta del 5 V trickle instalada en el iMac.", h:["J3","Señal","Arduino Uno"], rows:[["1","MISO","D12"],["2","5 V trickle","no conectar"],["3","SCK","D13"],["4","MOSI","D11"],["5","RESET","D10"],["6","GND","GND (y referencia del UART)"]]},
     {t:"Relé LCC110 y jumpers", s:"Relé de estado sólido 1 Form C, confirmado en el esquemático Rev 3.", h:["Ref.","Función","Nota"], rows:[["U2-2 / 3","LED del relé","D7 y R4 220 Ω a GND"],["U2-5 (NO)","5 V trickle","se une al común con D7 en alto"],["U2-6 / 7 (común)","PFW, LPIACT, J1-6","chasis J20-10 y 12"],["U2-8 (NC)","GND","mantiene la CRT apagada en reposo"],["JP1 / JP2","VGA 12 / 15 ↔ A4 / A5","EDID"],["JP3","V-SYNC ↔ D10","suéldalo"],["J2 2×10","header al arnés","cara inferior"]]}]},
   "b-j22":{name:"Placa J22", cards:[
@@ -539,26 +539,25 @@ const POWER_CARDS = [
    ${pdiag("0 0 620 130", pbox(20,45,150,50,"Riel DC del iMac","+12V o +15V")+pbox(210,45,150,50,"Chip fuente PD","negocia por CC")+pbox(420,45,180,50,"Raspberry Pi 5","puerto USB-C, PD real",true)+pwire(170,70,210,70,cvar(CATS.dc.color))+pwire(360,70,420,70,cvar(CATS.ctl.color),"USB-C"))}
    <p class="muted">Casi ningún módulo comercial implementa el perfil opcional 5V/5A que pide la Pi 5 — es casi exclusivo de las fuentes oficiales. En la práctica, aunque la negociación PD funcione, sueles quedar igual en 5V/3A con el mismo aviso de energía limitada que las opciones anteriores. Solo vale la pena si programas tú mismo el chip PD con ese perfil.</p>`},
   {t:"F — Cargador oficial independiente + botón sincronizado", badge:"La de esta guía", 
-   html:()=>`<p>El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda siempre alimentada; el botón del iMac dispara la CRT <em>y</em>, en paralelo, el apagado/encendido por software de la Pi.</p>
+   html:()=>`<p>El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda siempre alimentada; el botón del iMac actúa sobre la CRT <em>y</em>, a través de un diodo, sobre la Pi.</p>
    ${pdiag("0 0 640 220",
      pbox(20,20,140,50,"Pared (AC)")+
      pbox(200,20,150,50,"Cargador oficial Pi 5","USB-C, 5V/5A PD")+
      pbox(420,20,180,50,"Raspberry Pi 5","puerto USB-C — siempre con energía",true)+
      pwire(160,45,200,45,cvar(CATS.dc.color))+
      pwire(350,45,420,45,cvar(CATS.dc.color),"USB-C")+
-     pbox(20,140,180,50,"Botón del iMac","J22 J2-4 → J20 J1-1 (como siempre)")+
+     pbox(20,140,180,50,"Botón del iMac","J22 J2-4 → J20 J1-1 y Pi J2 (D2)")+
      pbox(420,140,180,50,"Pi 5 — header J2","botón de encendido junto a la pila RTC",true)+
      pwire(200,165,420,165,cvar(CATS.ctl.color),"con diodo (paso 9.7)")+
      pwire(110,140,110,90,cvar(CATS.ctl.color),"")+
      pwire(110,90,420,50,cvar(CATS.ctl.color),"")
    )}
    ${table(["Evento","Qué pasa con la CRT","Qué pasa con la Pi"],[
-     ["1er toque, todo apagado","enciende (secuencia normal del ATmega)","J2 recibe el mismo toque → arranca"],
-     ["2do toque, todo encendido","apaga la CRT de inmediato","J2 pide apagado de software (real, sin corte brusco)"],
-     ["Pi termina de apagarse","sin cambios","queda \"apagada pero alimentada\", lista para el próximo toque"]
+     ["Pulsación corta, todo apagado","enciende","arranca (a través de D2)"],
+     ["Pulsación corta, CRT apagada","enciende","sigue encendida o despierta del reposo"],
+     ["Mantenido 2 s","se apaga","se apaga por software"]
    ])}
-   <p class="muted"><strong>Une el botón frontal (J22 J2-4) al header J2 de la Pi 5 a través de un diodo Schottky</strong> (ánodo en J2, barra hacia el botón). No lo conectes directo: la J20 mantiene ese punto a 5 V. Detalle y programas en el paso 9.7.</p>
-   <p class="muted">Con <code>utilidades/botones_io/instalar.sh</code>, una sola pulsación apaga la Pi, con escritorio o con Lite.</p>
+   <p class="muted"><strong>Cableado:</strong> J22 J2-4 va directo a J20 J1-1 y, por el diodo D2 (barra hacia el botón), a la señal del header J2 de la Pi. Nunca conectes J2 directo: J1-1 está a 5 V. Necesita el firmware del repositorio y los programas del paso 9.7.</p>
    <p class="muted">El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.</p>`}
 ];
 

@@ -1,6 +1,6 @@
 # Botones: programas de la Pi
 
-El ATmega **no necesita código nuevo**: el botón frontal y ▶ funcionan con su firmware original. **Probado solo con simulaciones, no en hardware.**
+El ATmega necesita el firmware actualizado de `firmware/imacG3IvadInit`. **Probado solo con simulaciones, no en hardware.**
 
 ```bash
 sudo apt install -y git
@@ -10,17 +10,39 @@ bash MacBerry-Pi/utilidades/botones_io/instalar.sh io     # además, botón 2 de
 sudo reboot
 ```
 
-## Cableado del botón frontal
+## Cableado
 
-| Desde | Hacia | Diodo Schottky |
+| Desde | Hacia | Notas |
 |---|---|---|
-| J22 J2-4 (botón frontal) | Pi J2, señal | D2, con la barra hacia el botón |
-| J22 J2-4 (botón frontal) | J20 J1-1 | D1, con la barra hacia el botón; solo si conectas ▶ |
+| J22 J2-4 (botón frontal) | J20 J1-1 | directo (sin D1) |
+| J22 J2-4 (botón frontal) | Pi J2, señal | diodo Schottky D2, barra hacia el botón |
+| ▶ (panel IO) | J20 J5-4 (PB0) y J3-6 (GND) | ya no va a J1-1 |
+| J20 J5-5 (TX) | Pi pin 10 | con divisor; necesario para el reposo |
 
 ## Qué hace cada botón
 
-- **Frontal:** con todo apagado, enciende la CRT y arranca la Pi. Con todo encendido, apaga ambas.
-- **▶:** enciende y apaga solo la CRT. Si la apagaste con ▶, enciéndela con ▶: el botón frontal apagaría la Pi.
-- **Botón 2:** corto = siguiente preset; mantener 1 s = ajuste. En ajuste: toque sube, doble toque baja, mantener 1 a 3 s y soltar pasa al siguiente parámetro, mantener 3 s guarda y sale.
+| Botón | Pulsación | Acción |
+|---|---|---|
+| Frontal | corta | enciende la CRT; arranca o despierta la Pi |
+| Frontal | 2 s | apaga la CRT y la Pi (no la mantengas más de 5 s: apagado forzado) |
+| ▶ | corta | enciende o apaga solo la CRT |
+| ▶ | dos cortas seguidas | apaga la CRT y deja la Pi en reposo |
+| ▶ | 2 s | reinicia la imagen (re-init de la IVAD) |
+| Botón 2 | corta / 1 s | siguiente preset / modo ajuste |
+
+En modo ajuste (botón 2): toque sube, doble toque baja, mantener 1 a 3 s y soltar pasa al siguiente parámetro, mantener 3 s guarda y sale.
+
+Desde el reposo, despierta con una pulsación **corta** del botón frontal.
+
+## Activar el reposo (suspensión a RAM)
+
+Es una función preliminar de Raspberry Pi OS Trixie de 64 bits:
+
+1. Graba con Raspberry Pi Imager la imagen de recuperación del bootloader en una microSD aparte y arranca una vez con ella.
+2. `sudo raspi-config` → Advanced Options → Beta access → activar.
+3. `sudo apt update && sudo apt full-upgrade`, y reinicia.
+4. Comprueba que `cat /sys/power/mem_sleep` muestre `deep`.
+
+El aviso de reposo lo recibe el programa del botón 2, así que necesita `instalar.sh io`.
 
 Los presets se guardan en `~/.config/macberry/presets.json`. Para usar otro sonido, reemplaza `~/macberry/arranque.wav`.

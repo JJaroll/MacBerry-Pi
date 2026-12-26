@@ -296,14 +296,14 @@
 ## 2. Qué ocurre al encender
 
 1. **Reposo.** Con el iMac enchufado, la placa analógica entrega 5 V trickle al ATmega y 24 VAC al down converter. Solo están activos los rieles standby.
-2. **Presionas el botón.** La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. El firmware actúa cuando lo sueltas.
+2. **Presionas el botón.** La señal va de J22 J2-4 a J20 J1-1 y llega al pin D3 del ATmega. Con la CRT apagada, una pulsación corta la enciende al soltar.
 3. **Relé y LED verde.** D7 activa el LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3.
 4. **DCO habilita energía.** La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.
 5. **Inicialización del IVAD.** 500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.
 6. **Arrancan la Pi y el amplificador.** La Pi ya tiene energía de su fuente y alimenta el PAM8403 por los pines 4 y 6. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.
 7. **Imagen.** HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.
 8. **Sonido.** Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).
-9. **Apagado.** Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.
+9. **Apagado.** Mantén el botón frontal 2 s: se apagan la CRT y la Pi. La Pi sigue alimentada por su fuente.
 
 ## 3. Pines por conector
 
@@ -422,7 +422,7 @@
 | 1 | SDA equipo (A4) | EDID |
 | 2 | SCL equipo (A5) | EDID |
 | 3 | RX serial (D0) | ← Pi pin 8 |
-| 4 | PB0 (D8) | libre |
+| 4 | PB0 (D8) | ← ▶ del panel IO (opcional) |
 | 5 | TX serial (D1) | → divisor → Pi pin 10 |
 | 6 | PB1 (D9) | libre |
 
@@ -749,17 +749,18 @@ Casi ningún módulo comercial implementa el perfil opcional 5V/5A que pide la P
 
 *La de esta guía*
 
-El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda siempre alimentada; el botón del iMac dispara la CRT *y*, en paralelo, el apagado/encendido por software de la Pi.
+El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda siempre alimentada; el botón del iMac actúa sobre la CRT *y*, a través de un diodo, sobre la Pi.
 
 | Evento | Qué pasa con la CRT | Qué pasa con la Pi |
 |---|---|---|
-| 1.ª pulsación, todo apagado | enciende (secuencia normal del ATmega) | J2 la recibe a través del diodo → arranca |
-| 2.ª pulsación, todo encendido | apaga la CRT de inmediato | `macberry_poder.py` la apaga por software |
-| Pi termina de apagarse | sin cambios | queda "apagada pero alimentada", lista para la próxima pulsación |
+| Pulsación corta, todo apagado | enciende | arranca (a través de D2) |
+| Pulsación corta, CRT apagada | enciende | sigue encendida o despierta del reposo |
+| Mantenido 2 s | se apaga | `macberry_poder.py` la apaga por software |
+| Dos pulsaciones cortas en ▶ | se apaga | queda en reposo |
 
-**Cableado:** une el botón frontal (J22 J2-4) con la señal del header J2 de la Pi 5 a través de un diodo Schottky (1N5819): ánodo en J2, barra hacia el botón. Si conectas el botón ▶ del panel IO, pon un segundo diodo entre J20 J1-1 (ánodo) y el botón frontal (barra). **No unas J2 directo con J1-1**: ese punto está a 5 V.
+**Cableado:** J22 J2-4 va directo a J20 J1-1 y, por un diodo Schottky (1N5819, barra hacia el botón), a la señal del header J2 de la Pi 5. **No unas J2 directo con J1-1**: ese punto está a 5 V. ▶ va a J20 J5-4 y COM a J3-6.
 
-**Programas:** [`utilidades/botones_io`](../utilidades/botones_io) (`instalar.sh`) hace que la Pi espere el botón al enchufarla, se apague con una pulsación y toque un sonido al arrancar. Sin probar en hardware.
+**Software:** el ATmega necesita el [firmware del repositorio](../firmware) y la Pi los programas de [`utilidades/botones_io`](../utilidades/botones_io). Sin probar en hardware.
 
 El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.
 
@@ -787,13 +788,13 @@ arecord -D plughw:1,0 -f cd -d 5 prueba.wav && aplay prueba.wav
 
 ## 8. Botones de la placa IO (diseño propuesto)
 
-> ⚠️ **Sin probar en hardware.** El botón ▶ funciona con el firmware actual (el ATmega no necesita código nuevo). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io), probado solo con un ATmega simulado.
+> ⚠️ **Sin probar en hardware.** ▶ necesita el [firmware del repositorio](../firmware). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io), probado solo con un ATmega simulado.
 
 La placa pequeña de botones del panel IO se conecta por P3 (4 pines; el orden no está documentado, mídelo con continuidad antes de soldar).
 
 | Origen | Destino | Nota |
 |---|---|---|
-| ▶ | J20 J1-1 (PWR_BTN) | La J20 ya tiene pull-up de 10 kΩ; el botón solo cierra a GND |
+| ▶ | J20 J5-4 (PB0) | El firmware activa el pull-up interno |
 | COM | J20 J3-6 (GND) | La J1 no tiene GND |
 | Botón 2 | Pi pin 11 (GPIO17) | Pull-up interno de la Pi |
 | Pi pin 9 (GND) | J20 J3-6 | Tierra común |
@@ -804,15 +805,16 @@ Gestos:
 
 | Botón y gesto | Acción | Quién |
 |---|---|---|
-| ▶ corto | CRT encendido o apagado (al encender: relé, init y ajustes guardados) | ATmega |
-| ▶ dos veces, con pausa | Re-init completo | ATmega |
+| ▶ corto | CRT encendido o apagado | ATmega |
+| ▶ dos cortos seguidos | Apaga la CRT y deja la Pi en reposo | ATmega y Pi |
+| ▶ 2 s | Re-init de la imagen | ATmega |
 | Botón 2 corto | Siguiente preset | Pi |
 | Botón 2 largo (1 s) | Modo ajuste | Pi |
 | En ajuste: toque / doble toque | +1 / −1 del parámetro | Pi |
 | En ajuste: 1 a 3 s y soltar | Siguiente parámetro | Pi |
 | En ajuste: 3 s | Guarda el preset y sale | Pi |
 
-- El botón frontal va al header J2 de la Pi con dos diodos (ver opción F): así ▶ controla solo la CRT y el frontal, la CRT y la Pi.
+- El botón frontal va al header J2 de la Pi con el diodo D2 (ver opción F). Corta: enciende o despierta; 2 s: apaga todo.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
 - Las teclas no guardan nada: para conservar la calibración envía el comando 0x06 con la CRT encendida ([paso 10.3 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/10/10.3)).

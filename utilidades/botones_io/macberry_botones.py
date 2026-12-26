@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """MacBerry Pi G3: botón 2 del panel IO (GPIO17) -> presets y ajuste de la CRT.
 
-Botón ▶: no pasa por aquí; lo atiende el ATmega con su firmware original.
+Botón ▶: lo atiende el ATmega (PB0, J5-4). Con dos pulsaciones cortas apaga
+la CRT y avisa por serie ("MB:REPOSO") para que la Pi entre en reposo.
 
 Normal:  corto = siguiente preset · mantener 1 s = modo ajuste
 Ajuste:  toque = +1 · doble toque = -1 · mantener 1-3 s y soltar = siguiente
@@ -30,6 +31,12 @@ PARAMETROS = [
     ("Cojín", 0x0C),
 ]
 N_CONFIG = 20   # 19 registros + suma de verificación
+AVISO_REPOSO = b"MB:REPOSO"
+
+
+def suspender():
+    print("Reposo", flush=True)
+    subprocess.run(["systemctl", "suspend"])
 
 
 class ATmega:
@@ -37,9 +44,25 @@ class ATmega:
 
     def __init__(self, puerto):
         self.s = puerto
+        self.recibido = b""
+        self.reposo = False
+
+    def escuchar(self):
+        """Lee lo que haya llegado sin pedirlo; True si se pidió reposo."""
+        if self.s.in_waiting:
+            self._anotar(self.s.read(self.s.in_waiting))
+        pedido, self.reposo = self.reposo, False
+        return pedido
+
+    def _anotar(self, datos):
+        self.recibido += datos
+        if AVISO_REPOSO in self.recibido:
+            self.recibido, self.reposo = b"", True
+        self.recibido = self.recibido[-len(AVISO_REPOSO):]
 
     def _enviar(self, cmd, a=0, b=0):
-        self.s.reset_input_buffer()
+        if self.s.in_waiting:   # que no se pierda un aviso pendiente
+            self._anotar(self.s.read(self.s.in_waiting))
         self.s.write(bytes([0x07, 0x01, cmd, a, b, 0, 0, 0, 0x0A]))
 
     def leer(self):
@@ -205,6 +228,9 @@ def main():
     with serial.Serial(PUERTO, 115200, timeout=0.3) as s:
         c = Controlador(ATmega(s), OSD())
         while True:
+            if c.at.escuchar():
+                c.ajuste, c.toque, c.encendida = False, None, False
+                suspender()
             c.paso(boton.is_pressed, time.monotonic())
             time.sleep(0.01)
 

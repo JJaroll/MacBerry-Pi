@@ -462,6 +462,10 @@ def parchar_wire(core: Path):
 
 
 def preparar_sketch():
+    local = Path(__file__).resolve().parents[2] / "firmware" / "imacG3IvadInit"
+    if (local / "imacG3IvadInit.ino").exists():
+        comprobar("Sketch imacG3IvadInit del repositorio", True, str(local))
+        return local
     d = rutas()["sketch"]
     d.mkdir(parents=True, exist_ok=True)
     for nombre, sha in ARCHIVOS_SKETCH.items():

@@ -41,7 +41,7 @@ Estados: `OK` · `FALTA` (instalable por software) · `FÍSICO` (depende del usu
 No lo deduzcas; pregunta:
 
 1. ¿La Pi se alimenta con su fuente oficial USB-C? (opción F, la base del proyecto)
-2. ¿Están soldados los diodos? D2 (frontal → J2) y D1 (solo si hay botón ▶).
+2. ¿Está soldado el diodo D2 (frontal → J2)? ▶, si existe, va a J5-4 sin diodo.
 3. ¿Están conectados los botones del panel IO? (opcionales)
 4. ¿Está cableado el enlace serie con la J20, con su divisor?
 5. ¿El audio sale por el adaptador HDMI→VGA o por una tarjeta USB?
@@ -242,7 +242,7 @@ arecord -D plughw:<tarjeta>,0 -f cd -d 5 /tmp/prueba.wav && aplay /tmp/prueba.wa
 
 Si el usuario no los instaló, marca `NO APLICA`.
 
-- **▶** no usa la Pi: va a J20 J1-1 con D1 y lo atiende el ATmega.
+- **▶** va a J20 J5-4 y lo atiende el ATmega; con dos pulsaciones cortas pide a la Pi que entre en reposo.
 - **Botón 2** va al pin 11 (GPIO17); COM a J20 J3-6.
 
 ```bash
@@ -279,14 +279,13 @@ Guía al usuario **de una en una** y anota cada resultado. La prueba 5 apaga la 
 
 1. Con la CRT encendida, se ve el escritorio a 1024×768.
 2. Los parlantes suenan.
-3. ▶ apaga solo la CRT y la Pi sigue accesible por SSH (si está conectado).
-4. ▶ vuelve a encenderla (si está conectado).
-5. El botón frontal apaga la CRT y la Pi, sin menú de confirmación.
+3. ▶ corto apaga solo la CRT y la Pi sigue accesible por SSH (si está conectado).
+4. ▶ corto, o el botón frontal corto, vuelve a encenderla.
+5. El botón frontal mantenido 2 s apaga la CRT y la Pi, sin menú de confirmación.
 6. Con todo apagado y enchufado, la Pi no arranca sola.
-7. El botón frontal enciende la CRT, arranca la Pi y suena el chime.
+7. Una pulsación corta del botón frontal enciende la CRT, arranca la Pi y suena el chime.
 8. Botón 2: corto cambia de preset; mantenido 1 s entra en ajuste; toque sube, doble toque baja, 3 s guarda (si está conectado).
-
-Si apagaste la CRT con ▶, enciéndela con ▶: el botón frontal apagaría la Pi.
+9. Dos pulsaciones cortas en ▶ dejan la Pi en reposo; una corta del frontal despierta ambas (requiere `deep` en `/sys/power/mem_sleep`).
 
 ## 11. Informe final
 

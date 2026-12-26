@@ -1,6 +1,6 @@
 # Firmware
 
-Código original de **qbancoffee (Rocky Hill)**, [`imac_g3_ivad_board_init`](https://github.com/qbancoffee/imac_g3_ivad_board_init), LGPL-3.0. Incluido sin modificar.
+Código original de **qbancoffee (Rocky Hill)**, [`imac_g3_ivad_board_init`](https://github.com/qbancoffee/imac_g3_ivad_board_init), LGPL-3.0. `imacG3IvadInit.ino` está modificado para MacBerry Pi: pulsación corta y larga del botón frontal, y botón ▶ en PB0 (J5-4) con reposo de la Pi.
 
 | Ruta | Contenido |
 |---|---|
