@@ -36,13 +36,16 @@ const NODES = [
    ports:[{y:592,l:"J2-1  DCO"},{y:614,l:"J2-3/4  24 VAC"},{y:646,l:"J1-5  +5 V",free:true},{y:668,l:"J1-6/2  +5 V",free:true},{y:692,l:"J1-3/4  +12 V",free:true},{y:714,l:"J1-7/8  +3.3 V",free:true}],
    desc:"Breakout pasivo del conector J7 del PAV. Recibe 24 VAC y DCO, y entrega los rieles en borneras. Trae header de ventilador con JP1 para elegir 5 V o 12 V."},
   {id:"adp", kind:"module", x:680, y:30, w:190, h:150, title:"Adaptador HDMI→VGA", sub:"con salida de audio 3.5 mm",
-   labels:[{x:694,y:132,t:"VGA",a:"start"},{x:856,y:112,t:"HDMI",a:"end"},{x:856,y:152,t:"USB 5 V",a:"end"},{x:785,y:172,t:"audio",a:"start"}],
+   labels:[{x:694,y:132,t:"VGA",a:"start"},{x:856,y:112,t:"HDMI",a:"end"},{x:785,y:172,t:"audio",a:"start"}],
    desc:"Convierte la salida HDMI de la Pi a VGA para la J20. Elige uno con jack de audio: te ahorra el extractor HDMI aparte, porque la Pi 5 no tiene salida analógica."},
   {id:"amp", kind:"module", x:680, y:330, w:190, h:140, titleDy:54, title:"Amplificador", sub:"PAM8403, 5 V estéreo",
    labels:[{x:785,y:352,t:"entrada L/R",a:"start"},{x:694,y:432,t:"salida",a:"start"},{x:785,y:462,t:"5 V",a:"start"}],
    desc:"Clase D estéreo de 5 V, hasta 3 W por canal en 4 Ω: calza con los parlantes originales de 28 mm. Sus salidas son BTL, así que ningún terminal de parlante va a GND."},
+  {id:"io", kind:"module", x:680, y:575, w:190, h:150, titleDy:54, title:"Panel IO", sub:"botones ▶ y 2 (P3)",
+   labels:[{x:694,y:604,t:"▶",a:"start"},{x:856,y:694,t:"botón 2",a:"end"}],
+   desc:"Placa de botones del panel IO (opcional, paso 7.7). ▶ enciende y apaga solo la CRT; el botón 2 cambia los ajustes de imagen mediante un programa en la Pi."},
   {id:"pi", kind:"pi", x:950, y:200, w:226, h:400, title:"Raspberry Pi 5", sub:"4 GB",
-   ports:[{y:280,l:"micro-HDMI 0"},{y:306,l:"USB-A"},{y:470,l:"pines 4/6 → amp."},{y:520,l:"pines 8/10/14"},{y:548,l:"pin 16"}],
+   ports:[{y:262,l:"J2 encendido"},{y:280,l:"micro-HDMI 0"},{y:470,l:"pines 4/6 → amp."},{y:520,l:"pines 8/10/14"},{y:548,l:"pin 16"},{y:578,l:"pines 11/9"}],
    lines:[{y:360,t:"HDMI 0 junto al USB-C"},{y:380,t:"sin audio analógico"},{y:400,t:"fuente oficial"},{y:418,t:"5 V / 5 A"}],
    desc:"Se alimenta con su fuente oficial, saca video y audio por micro-HDMI 0 y, opcionalmente, conversa con el ATmega por UART para ajustar geometría y brillo."}
 ];
@@ -84,10 +87,6 @@ const CONNS = [
    from:"Raspberry Pi 5, micro-HDMI 0", to:"Adaptador, entrada HDMI",
    rows:[["micro-HDMI 0","HDMI in","video + audio digital"]],
    cable:"micro-HDMI a HDMI corto o adaptador rígido", notes:["Modo 1024×768 a 75 Hz. La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95, 640×480@117), todos cerca de 60 kHz horizontal; 1024×768 a 60 Hz queda fuera."]},
-  {id:"c-usb", cat:"dc", opt:true, a:"pi", b:"adp", pts:[[950,306],[905,306],[905,148],[870,148]], title:"Alimentación del adaptador (opcional)",
-   from:"Raspberry Pi 5, USB-A", to:"Adaptador, entrada micro-USB o USB-C",
-   rows:[["USB-A","USB 5 V","solo energía"]],
-   cable:"Cable USB corto", notes:["Solo si tu adaptador tiene entrada de alimentación. Muchos la necesitan para que el audio salga estable."]},
   {id:"c-aud", cat:"audio", a:"adp", b:"amp", pts:[[775,180],[775,330]], title:"Audio analógico al amplificador",
    from:"Adaptador, jack 3.5 mm", to:"PAM8403, entradas L, R y GND",
    rows:[["Punta","L in",""],["Anillo","R in",""],["Manga","GND",""]],
@@ -102,8 +101,20 @@ const CONNS = [
    cable:"22 AWG o Dupont", notes:["El amplificador queda encendido mientras la Pi tenga energía.","Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse."]},
   {id:"c-uart", cat:"data", opt:true, a:"bJ20", b:"pi", pts:[[540,204],[636,204],[636,316],[930,316],[930,520],[950,520]], title:"Ajuste de imagen por serial (opcional)",
    from:"Placa J20, headers J5 y J3", to:"Raspberry Pi 5, pines 8, 10 y 14",
-   rows:[["J20 J5-5 TX (5 V)","Pi pin 10 GPIO15 RXD","1 kΩ en serie y 2 kΩ a GND"],["Pi pin 8 GPIO14 TXD","J20 J5-3 RX","directo"],["Pi pin 14 GND","J20 J3-6 GND","referencia del serial"]],
+   rows:[["J20 J5-5 TX (5 V)","Pi pin 10 GPIO15 RXD","1 kΩ y 2 kΩ, o 2,2 kΩ y 2,2 kΩ (serie y a GND)"],["Pi pin 8 GPIO14 TXD","J20 J5-3 RX","directo"],["Pi pin 14 GND","J20 J3-6 GND","referencia del serial"]],
    cable:"26 AWG, 3 hilos y dos resistencias", notes:["Sin el divisor, los 5 V del ATmega pueden dañar la GPIO de la Pi.","J5 no tiene GND: toma la referencia de J3-6, igual que el adaptador USB-serial de la foto del repo.","115200 baudios en /dev/ttyAMA0. Los comandos están en la vista Pi 5."]},
+  {id:"c-io-play", cat:"ctl", opt:true, a:"bJ20", b:"io", pts:[[540,100],[606,100],[606,600],[680,600]], title:"Botón ▶ del panel IO (opcional)",
+   from:"Placa de botones, P3 (▶ y COM)", to:"Placa J20, J1-1 y J3-6",
+   rows:[["P3 ▶","J20 J1-1","enciende y apaga la CRT"],["P3 COM","J20 J3-6 GND","común de los dos botones"]],
+   cable:"24–26 AWG", notes:["El orden de los pines de P3 no está documentado: mídelo con continuidad antes de soldar.","Con ▶ conectado, intercala el diodo D1 en el cable J22 J2-4 → J20 J1-1 (paso 9.7).","Diseño sin probar en hardware."]},
+  {id:"c-io-b2", cat:"ctl", opt:true, a:"io", b:"pi", pts:[[870,690],[910,690],[910,578],[950,578]], title:"Botón 2 del panel IO (opcional)",
+   from:"Placa de botones, P3 (botón 2 y COM)", to:"Raspberry Pi 5, pin 11 (GPIO17) y pin 9",
+   rows:[["P3 botón 2","Pi pin 11 GPIO17",""],["J20 J3-6 GND","Pi pin 9 GND","tierra común con COM"]],
+   cable:"24–26 AWG", notes:["Necesita el programa de la Pi (paso 7.7) y el enlace serie con la J20.","Diseño sin probar en hardware."]},
+  {id:"c-front", cat:"ctl", opt:true, a:"bJ22", b:"pi", pts:[[540,396],[576,396],[576,262],[950,262]], title:"Botón frontal a la Pi, con diodo D2",
+   from:"Placa J22, J2-4", to:"Raspberry Pi 5, header J2",
+   rows:[["J22 J2-4","Pi J2 (señal)","diodo D2 1N5819: ánodo en J2, barra hacia el botón"],["J22 J2-4","J20 J1-1","con ▶: diodo D1, barra hacia el botón"]],
+   cable:"24–26 AWG y 1 o 2 diodos 1N5819", notes:["No unas J2 directo con J20 J1-1: ese punto está a 5 V.","Sin los botones del panel IO basta con D2. Detalle en el paso 9.7."]},
   {id:"c-amber", cat:"ctl", opt:true, a:"pi", b:"bJ22", pts:[[540,418],[646,418],[646,506],[915,506],[915,548],[950,548]], title:"LED ámbar desde la Pi (opcional)",
    from:"Raspberry Pi 5, pin 16 (GPIO23)", to:"Placa J22, J2-5",
    rows:[["Pi pin 16 GPIO23","J22 J2-5","R2 220 Ω → chasis J22-20"]],
@@ -117,7 +128,7 @@ const STEPS = [
   {t:"DCO habilita energía", d:"La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.", hl:["p-j20","c-dco","p-pav"]},
   {t:"Inicialización del IVAD", d:"500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.", hl:["p-j20"]},
   {t:"Arrancan la Pi y el amplificador", d:"La Pi ya tiene energía de su fuente oficial y alimenta el PAM8403 por los pines 4 y 6; tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.", hl:["c-5vamp"]},
-  {t:"Imagen", d:"HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.", hl:["c-hdmi","c-usb","c-vga","p-j20"]},
+  {t:"Imagen", d:"HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.", hl:["c-hdmi","c-vga","p-j20"]},
   {t:"Sonido", d:"Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).", hl:["c-aud","c-spk","p-j22"]},
   {t:"Apagado", d:"Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.", hl:["c-vga","c-btn"]}
 ];
@@ -293,7 +304,7 @@ function renderMap(){
     if(n.kind==="pi"){
       n.ports.forEach(p=>{ s+=`<text class="p-l" x="${n.x+16}" y="${p.y+4}">${esc(p.l)}</text>`; });
       n.lines.forEach(l=>{ s+=`<text class="n-l" x="${n.x+16}" y="${l.y}">${esc(l.t)}</text>`; });
-      const used={2:"dc",4:"dc",6:"dc",8:"data",10:"data",14:"data",16:"ctl"};
+      const used={2:"dc",4:"dc",6:"dc",8:"data",10:"data",14:"data",9:"ctl",11:"ctl",16:"ctl"};
       s+=`<text class="col-label" x="1150" y="282" text-anchor="middle">GPIO</text>`;
       for(let r=0;r<20;r++){for(let c=0;c<2;c++){
         const pin=r*2+c+1, cx=1142+c*16, cy=298+r*14.5;
@@ -440,7 +451,7 @@ function renderPanel(){
   }
   if(!state.sel){
     h+=`<p class="d-empty">Elige una conexión en el mapa o en esta lista. Línea gruesa con filete: par de conductores. Discontinua: opcional.</p>`;
-    const groups=[["Entre placas",["c-ac","c-dco","c-btn","c-led"]],["Hacia módulos y Pi",["c-vga","c-hdmi","c-aud","c-spk","c-5vamp"]],["Opcionales",["c-uart","c-amber","c-usb"]],["Enchufes al chasis",["p-j20","p-j22","p-pav"]]];
+    const groups=[["Entre placas",["c-ac","c-dco","c-btn","c-led"]],["Hacia módulos y Pi",["c-vga","c-hdmi","c-aud","c-spk","c-5vamp"]],["Opcionales",["c-io-play","c-io-b2","c-front","c-uart","c-amber"]],["Enchufes al chasis",["p-j20","p-j22","p-pav"]]];
     groups.forEach(([g,ids])=>{ h+=`<p class="sec-t">${esc(g)}</p><div class="list-btns">${ids.map(id=>connButton(byId(id))).join("")}</div>`; });
   } else if(state.selType==="conn"){
     h+=connHTML(byId(state.sel),"clr");
@@ -874,7 +885,6 @@ function buildWires(){
     ["c-led",  P("J20","J1",6), P("J22","J2",3), n20, n22, 6],
     ["c-vga",  world(adp,adp.userData.vga), P("J20","J4",null,16), UY, n20, 10],
     ["c-hdmi", world(pi,pi.userData.hdmi0), world(adp,adp.userData.hdmi), UY, UY, 22],
-    ["c-usb",  world(pi,pi.userData.usbA), world(adp,adp.userData.usb), UY, UY, 16],
     ["c-aud",  world(adp,adp.userData.jack), world(amp,amp.userData.inp), UY, UY, 12],
     ["c-spk",  world(amp,amp.userData.out), P("J22","J2",8), UY, n22, 12],
     ["c-5vamp",world(pi,pi.userData.pin(4)), world(amp,amp.userData.pwr), UY, UY, 14],
