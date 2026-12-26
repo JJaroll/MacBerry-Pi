@@ -313,7 +313,7 @@ MB.FASES = [
   ] },
   { id: "8.3", t: "Prueba el +5 V con carga", b: [
     { t: "p", x: "**Solo opción A.** Antes de conectar la Pi, comprueba que el riel de +5 V aguanta: conecta una **carga resistiva de potencia** que tire de una corriente parecida a la esperada (la Pi 5 puede pedir hasta 5 A) y mide con **MIN/MAX HOLD**: no debe bajar de **4,75 V**." },
-    { t: "aviso", n: "aviso", x: "Con la fuente oficial (opción F) este riel solo alimenta el amplificador y la prueba con 5 A no es necesaria. Es para la opción A: si cae por debajo de 4,75 V, usa B o F." }
+    { t: "aviso", n: "aviso", x: "Con la fuente oficial (opción F) el amplificador se alimenta desde la Pi, así que este riel queda libre y la prueba con 5 A no es necesaria. Es para la opción A: si cae por debajo de 4,75 V, usa B o F." }
   ] }
 ] },
 
@@ -359,7 +359,7 @@ MB.FASES = [
     { t: "p", x: "El ATmega no necesita código nuevo. El instalador configura la Pi para que espere el botón, se apague con una pulsación y toque un sonido al arrancar." },
     { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh\nsudo reboot" },
     { t: "ok", x: "Con todo apagado y el iMac enchufado, la Pi no arranca sola. Una pulsación del botón frontal enciende la CRT y arranca la Pi; otra apaga ambas." },
-    { t: "aviso", n: "info", x: "Los parlantes solo suenan con la CRT encendida, porque el amplificador se alimenta de los rieles." },
+    { t: "aviso", n: "info", x: "El amplificador se alimenta desde los pines 4 (+5 V) y 6 (GND) de la Pi. Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse." },
     { t: "tabla", c: ["Evento", "CRT", "Pi"], f: MB.ALIM_EVENTOS_F }
   ] },
   { id: "9.8", t: "Apagado correcto", b: [
@@ -383,11 +383,12 @@ MB.FASES = [
   ] },
   { id: "10.3", t: "Hacer que el ajuste se conserve", b: [
     { t: "aviso", n: "aviso", x: "Según el código del firmware, las teclas cambian la imagen pero **no escriben la EEPROM**: el ATmega guarda en EEPROM solo con un comando binario del protocolo (el que la utilidad Java no usa). Al apagar y encender, la CRT vuelve a los valores de arranque." },
-    { t: "num", i: ["Calibra la imagen con las teclas hasta que quede bien.", "Pulsa `p` y **anota todos los valores**.", "Pon esos valores en la secuencia de inicialización de `imacG3IvadInit.ino` (las líneas `writeToIvad( 0x46, …)`) y vuelve a grabar el chip (fase 5).", "Apaga y enciende: la imagen debe arrancar ya calibrada."] },
-    { t: "aviso", n: "info", x: "Esto lo deduje leyendo el código; compruébalo en tu equipo. Si encuentras otra forma, cuéntalo en un *issue*." }
+    { t: "num", i: ["Calibra la imagen con las teclas hasta que quede bien.", "Deja la CRT encendida, cierra la terminal serie y ejecuta en la Pi el bloque de abajo (usa el [[UART]] de la fase 7). Muestra los ajustes actuales y los guarda en la [[EEPROM]].", "Apaga y enciende la CRT: la imagen debe arrancar ya calibrada."] },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y python3-serial\nsystemctl --user stop macberry-botones 2>/dev/null\npython3 - <<'EOF'\nimport serial\nwith serial.Serial(\"/dev/ttyAMA0\", 115200, timeout=1) as s:\n    def orden(c, n):\n        s.reset_input_buffer()\n        s.write(bytes([0x07, 0x01, c, 0, 0, 0, 0, 0, 0x0A]))\n        return s.read(n)\n    r = orden(0x02, 27)\n    print(\"Ajustes:\", r[3:23].hex(\" \"))\n    r = orden(0x06, 7)\n    print(\"GUARDADO\" if r[:2] == bytes([0x06, 0x01]) else \"SIN RESPUESTA\")\nEOF\nsystemctl --user start macberry-botones 2>/dev/null" },
+    { t: "aviso", n: "info", x: "No anotes los valores con la tecla `p`: imprime los valores iniciales del sketch, no los que estén en uso. El guardado lo deduje del código; compruébalo en tu equipo." }
   ] },
   { id: "10.4", t: "Pruebas finales", b: [
-    { t: "chk", id: "final", tit: "Con la Pi conectada", i: [["fn1", "`vcgencmd get_throttled` devuelve 0x0 con CPU y USB bajo carga."], ["fn2", "Imagen estable a 1024×768 y 75 Hz."], ["fn3", "Audio en ambos parlantes, sin zumbido."], ["fn4", "Con UART: la tecla `p` muestra los ajustes actuales."], ["fn5", "`sudo poweroff`: la CRT se apaga sola en unos 3 minutos."]] }
+    { t: "chk", id: "final", tit: "Con la Pi conectada", i: [["fn1", "`vcgencmd get_throttled` devuelve 0x0 con CPU y USB bajo carga."], ["fn2", "Imagen estable a 1024×768 y 75 Hz."], ["fn3", "Audio en ambos parlantes, sin zumbido."], ["fn4", "Con UART: los ajustes se leen y se guardan (paso 10.3) y se conservan tras apagar la CRT."], ["fn5", "`sudo poweroff`: la CRT se apaga sola en unos 3 minutos."]] }
   ] },
   { id: "10.5", t: "Cierra el iMac", b: [
     { t: "lista", i: ["Ordena los cables lejos del flyback y de la placa analógica; que no queden pellizcados.", "Comprueba que el **cable de la antena** no quede bajo ninguna placa.", "Coloca el bisel interior con suavidad.", "Cierra la carcasa siguiendo el manual de Apple en orden inverso."] },

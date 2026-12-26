@@ -238,16 +238,19 @@
 #### +5 V al amplificador
 
 - **Categoría:** Energía DC
-- **Desde:** Placa down converter, J1-6 y J1-2
+- **Desde:** Raspberry Pi 5, pines 4 y 6 (GPIO)
 - **Hacia:** PAM8403, VCC y GND
-- **Cable:** 22 AWG
+- **Cable:** 22 AWG o Dupont
 
 | Origen | Destino |
 |---|---|
-| DC J1-6 +5 V | VCC |
-| DC J1-2 GND | GND |
+| Pi pin 4 +5 V | VCC |
+| Pi pin 6 GND | GND |
 
-- La Pi no se alimenta desde esta placa.
+- El amplificador queda encendido mientras la Pi tenga energía, aunque la CRT esté apagada.
+- Conecta con la Pi desenchufada: un corto en el pin de 5 V puede dañarla.
+
+> **Nota:** Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse.
 
 #### Energía de la Raspberry Pi 5
 
@@ -297,7 +300,7 @@
 3. **Relé y LED verde.** D7 activa el LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3.
 4. **DCO habilita energía.** La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.
 5. **Inicialización del IVAD.** 500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.
-6. **Arrancan la Pi y el amplificador.** El +5 V llega al PAM8403; la Pi ya tiene energía de su fuente. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.
+6. **Arrancan la Pi y el amplificador.** La Pi ya tiene energía de su fuente y alimenta el PAM8403 por los pines 4 y 6. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.
 7. **Imagen.** HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.
 8. **Sonido.** Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).
 9. **Apagado.** Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.
@@ -493,10 +496,10 @@
 | Borne | Riel | Uso propuesto |
 |---|---|---|
 | 1 | GND | libre (Pi en opción A) |
-| 2 | GND | amplificador |
+| 2 | GND | libre |
 | 3, 4 | +12 V | libre |
 | 5 | +5 V | libre (Pi en opción A) |
-| 6 | +5 V | amplificador |
+| 6 | +5 V | libre |
 | 7, 8 | +3.3 V | libre |
 | 9 | +8 V standby, +12 V encendido | libre |
 | 10 | +15 V standby, +24 V encendido | opción B de alimentación |
@@ -766,7 +769,7 @@ Es la variante del [ensamblaje interactivo](https://jjaroll.github.io/MacBerry-P
 
 | Tema | Cambio |
 |---|---|
-| Amplificador | Se alimenta desde DC J1-6 (+5 V) y GND (J1-1 o J1-2). |
+| Amplificador | Se alimenta desde la Pi: pin 4 (+5 V) y pin 6 (GND). |
 | Audio | Tarjeta de audio USB → PAM8403 (punta = L, anillo = R, manga = GND) → J22 J2-7 a J2-10. |
 | Micrófono | Jack J3 de la J22 → entrada de micrófono de la tarjeta, con cable de 3,5 mm macho–macho. |
 
@@ -812,6 +815,7 @@ Gestos:
 - El botón frontal va al header J2 de la Pi con dos diodos (ver opción F): así ▶ controla solo la CRT y el frontal, la CRT y la Pi.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
+- Las teclas no guardan nada: para conservar la calibración envía el comando 0x06 con la CRT encendida ([paso 10.3 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/10/10.3)).
 - Instalación del programa: [`utilidades/botones_io/LEEME.md`](../utilidades/botones_io/LEEME.md).
 
 ## 9. Programar el ATmega
@@ -855,7 +859,7 @@ Con las opciones 1 y 2 sube antes `BUFFER_LENGTH` y `TWI_BUFFER_LENGTH` a 128. E
 - [ ] vcgencmd get_throttled devuelve 0x0 con CPU y USB bajo carga.
 - [ ] Imagen estable a 1024×768 y 75 Hz.
 - [ ] Audio en ambos parlantes, sin zumbido.
-- [ ] Si usas UART: la tecla p muestra los ajustes actuales.
+- [ ] Si usas UART: los ajustes se leen (comando 0x02) y se guardan (comando 0x06). La tecla p imprime los valores iniciales del sketch, no los actuales.
 - [ ] sudo poweroff: la CRT se apaga sola en unos 3 minutos.
 
 ---

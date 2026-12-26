@@ -82,6 +82,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
   <div>
     <h1>Master PCB imac unificado · Cableado</h1>
     <p>Rutas internas del master entre los terminales de las placas individuales y la electrónica propia. Haz clic en una ruta o en la lista para resaltarla.</p>
+<p><strong>Amplificador:</strong> aliméntalo desde los pines 4 y 6 de la Pi. En el master, la pista de +5 V de U_AMP viene de la Down Converter: no sueldes el pin VCC del módulo al master; llévalo con un cable al pin 4 de la Pi. Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse.</p>
   </div>
   <div class="stats" id="stats"></div>
 </header>

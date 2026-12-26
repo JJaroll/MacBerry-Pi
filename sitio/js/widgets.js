@@ -208,14 +208,14 @@
   function calUpd() { const s = $("#calsvg"); if (s) { s.innerHTML = calSvg(); $("#calro").innerHTML = calRO(); } }
   function calKey(k) {
     if (k === "o") { CAL.off = !CAL.off; calUpd(); return; }
-    if (k === "p") { const ro = $("#calro"); if (ro) { ro.style.color = "var(--text-main)"; setTimeout(() => ro.style.color = "", 700); } A.toast("p → imprime los valores actuales"); return; }
+    if (k === "p") { const ro = $("#calro"); if (ro) { ro.style.color = "var(--text-main)"; setTimeout(() => ro.style.color = "", 700); } A.toast("p → imprime los valores iniciales del sketch, no los actuales"); return; }
     const m = KMAP[k]; if (!m || CAL.off) return;
     CAL[m[0]] = Math.max(-10, Math.min(10, CAL[m[0]] + m[1])); calUpd();
   }
   W.calib = () => `<div class="glass-card w cal-w"><h4>Simulador de calibración <span class="badge">ilustrativo</span></h4>
     <div class="cal"><div><div class="crt"><svg id="calsvg" viewBox="0 0 320 240" role="img" aria-label="Pantalla simulada de la CRT">${calSvg()}</svg></div><div class="readout" id="calro" style="margin-top:10px" aria-live="polite">${calRO()}</div></div>
     <div class="keys">${M.TECLAS.map(t => `<div class="krow"><div class="nm">${t[2]}<small>${t[0]}: ${t[3]} · ${t[1]}: ${t[4]}</small></div><button class="key" type="button" data-a="tecla" data-k="${t[0]}" aria-label="${t[2]}, ${t[3]}">${t[0]}</button><button class="key" type="button" data-a="tecla" data-k="${t[1]}" aria-label="${t[2]}, ${t[4]}">${t[1]}</button></div>`).join("")}
-      <div class="krow"><div class="nm">Mostrar valores<small>p: imprime los ajustes actuales</small></div><button class="key" type="button" data-a="tecla" data-k="p">p</button><span></span></div>
+      <div class="krow"><div class="nm">Mostrar valores<small>p: imprime los valores iniciales, no los actuales</small></div><button class="key" type="button" data-a="tecla" data-k="p">p</button><span></span></div>
       <div class="krow"><div class="nm">Apagar la CRT<small>o: apaga la circuitería (y la Pi si está en el riel conmutado)</small></div><button class="key" type="button" data-a="tecla" data-k="o">o</button><span></span></div>
       <div><button class="btn sm" type="button" data-a="calreset">${ico("reset")} Restablecer</button></div></div></div>
     <p class="muted" style="margin:0">También puedes usar el teclado de tu computadora. En el equipo real escribes estas teclas en la terminal serie (115200 baudios). Solo funciona con la CRT encendida. El simulador es ilustrativo: cuánto mueve cada pulsación depende del firmware.</p></div>`;

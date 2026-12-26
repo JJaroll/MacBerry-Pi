@@ -81,7 +81,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 <header>
   <div>
     <h1>Sistema de cableado · sin master PCB</h1>
-    <p>Sistema original: las tres placas individuales (J22, J20, Down Converter) se unen con cables punto a punto entre sus borneras, el módulo amplificador y los pines GPIO de la Pi. Haz clic en un cable o en la lista para resaltarlo.</p>
+    <p>Sistema original: las tres placas individuales (J22, J20, Down Converter) se unen con cables punto a punto entre sus borneras, el módulo amplificador y los pines GPIO de la Pi. El amplificador se alimenta desde la Pi. Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse. Haz clic en un cable o en la lista para resaltarlo.</p>
   </div>
   <div class="stats" id="stats"></div>
 </header>
@@ -134,7 +134,7 @@ const META = {
   '5V_Pi_F': {g:'dc', t:'+5 V → Pi 5 (superior)', a:['T_DC_J1','5','+5 V'], b:['J_PI_GPIO','2','5 V']},
   '5V_Pi_B': {g:'dc', t:'+5 V → Pi 5 (inferior)', a:['T_DC_J1','5','+5 V'], b:['J_PI_GPIO','2','5 V']},
   '5V_g4':   {g:'dc', t:'Puente GPIO 5 V (pin 2 → 4)', a:['J_PI_GPIO','2','5 V'], b:['J_PI_GPIO','4','5 V']},
-  '5V_amp':  {g:'dc', t:'+5 V → amplificador', a:['T_DC_J1','6','+5 V'], b:['U_AMP','8','VCC']},
+  '5V_amp':  {g:'dc', t:'+5 V → amplificador', a:['J_PI_GPIO','4','5 V'], b:['U_AMP','8','VCC']},
   'AC+':     {g:'ac', t:'+AC frontal → Down Converter', a:['T_J22_J2','1','+AC'], b:['T_DC_J2','4','+AC']},
   'AC-':     {g:'ac', t:'−AC frontal → Down Converter', a:['T_J22_J2','2','−AC'], b:['T_DC_J2','3','−AC']},
   'DCO':     {g:'ctl', t:'DCO video → Down Converter', a:['T_J20_J1','5','DCO'], b:['T_DC_J2','1','DCO']},

@@ -33,7 +33,7 @@ const NODES = [
    ports:[{y:352,l:"J2-1/2  24 VAC"},{y:374,l:"J2-3  LED verde"},{y:396,l:"J2-4  Botón"},{y:418,l:"J2-5  LED ámbar"},{y:440,l:"J2-6  GND",free:true},{y:466,l:"J2-7…10  Parlantes"}],
    desc:"Placa pasiva: solo expone botón, LEDs (con sus 220 Ω), parlantes, audífonos, micrófono y 24 VAC. No tiene amplificador, así que los parlantes necesitan uno externo. El header J1 y los jumpers del micrófono van por la cara inferior."},
   {id:"bDC", kind:"board", x:300, y:520, w:240, h:220, title:"Placa down converter", sub:"Rev 1, borneras J1 y J2",
-   ports:[{y:592,l:"J2-1  DCO"},{y:614,l:"J2-3/4  24 VAC"},{y:646,l:"J1-5  +5 V",free:true},{y:668,l:"J1-6/2  +5 V → amp."},{y:692,l:"J1-3/4  +12 V",free:true},{y:714,l:"J1-7/8  +3.3 V",free:true}],
+   ports:[{y:592,l:"J2-1  DCO"},{y:614,l:"J2-3/4  24 VAC"},{y:646,l:"J1-5  +5 V",free:true},{y:668,l:"J1-6/2  +5 V",free:true},{y:692,l:"J1-3/4  +12 V",free:true},{y:714,l:"J1-7/8  +3.3 V",free:true}],
    desc:"Breakout pasivo del conector J7 del PAV. Recibe 24 VAC y DCO, y entrega los rieles en borneras. Trae header de ventilador con JP1 para elegir 5 V o 12 V."},
   {id:"adp", kind:"module", x:680, y:30, w:190, h:150, title:"Adaptador HDMI→VGA", sub:"con salida de audio 3.5 mm",
    labels:[{x:694,y:132,t:"VGA",a:"start"},{x:856,y:112,t:"HDMI",a:"end"},{x:856,y:152,t:"USB 5 V",a:"end"},{x:785,y:172,t:"audio",a:"start"}],
@@ -42,7 +42,7 @@ const NODES = [
    labels:[{x:785,y:352,t:"entrada L/R",a:"start"},{x:694,y:432,t:"salida",a:"start"},{x:785,y:462,t:"5 V",a:"start"}],
    desc:"Clase D estéreo de 5 V, hasta 3 W por canal en 4 Ω: calza con los parlantes originales de 28 mm. Sus salidas son BTL, así que ningún terminal de parlante va a GND."},
   {id:"pi", kind:"pi", x:950, y:200, w:226, h:400, title:"Raspberry Pi 5", sub:"4 GB",
-   ports:[{y:280,l:"micro-HDMI 0"},{y:306,l:"USB-A"},{y:470,l:"USB-C: fuente oficial"},{y:520,l:"pines 8/10/14"},{y:548,l:"pin 16"}],
+   ports:[{y:280,l:"micro-HDMI 0"},{y:306,l:"USB-A"},{y:470,l:"pines 4/6 → amp."},{y:520,l:"pines 8/10/14"},{y:548,l:"pin 16"}],
    lines:[{y:360,t:"HDMI 0 junto al USB-C"},{y:380,t:"sin audio analógico"},{y:400,t:"fuente oficial"},{y:418,t:"5 V / 5 A"}],
    desc:"Se alimenta con su fuente oficial, saca video y audio por micro-HDMI 0 y, opcionalmente, conversa con el ATmega por UART para ajustar geometría y brillo."}
 ];
@@ -96,10 +96,10 @@ const CONNS = [
    from:"PAM8403, salidas", to:"Placa J22, J2-7 a J2-10",
    rows:[["L−","J22 J2-7","chasis J22-16"],["L+","J22 J2-8","chasis J22-14"],["R−","J22 J2-9","chasis J22-15"],["R+","J22 J2-10","chasis J22-13"]],
    cable:"22 AWG, 4 hilos, respeta polaridad", notes:["El PAM8403 es BTL: las salidas − no son GND. No las unas entre sí ni a tierra.","La J22 no amplifica; solo lleva estos cables a los parlantes originales de 28 mm y 4 Ω."]},
-  {id:"c-5vamp", cat:"dc", pair:true, a:"bDC", b:"amp", pts:[[540,668],[775,668],[775,470]], title:"+5 V al amplificador",
-   from:"Placa down converter, J1-6 y J1-2", to:"PAM8403, VCC y GND",
-   rows:[["DC J1-6 +5 V","VCC",""],["DC J1-2 GND","GND",""]],
-   cable:"22 AWG", notes:["Usa J1-6 y J1-2. La Pi no se alimenta desde esta placa."]},
+  {id:"c-5vamp", cat:"dc", pair:true, a:"pi", b:"amp", pts:[[950,470],[930,470],[930,450],[870,450]], title:"+5 V al amplificador",
+   from:"Raspberry Pi 5, pines 4 y 6", to:"PAM8403, VCC y GND",
+   rows:[["Pi pin 4 +5 V","VCC",""],["Pi pin 6 GND","GND",""]],
+   cable:"22 AWG o Dupont", notes:["El amplificador queda encendido mientras la Pi tenga energía.","Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse."]},
   {id:"c-uart", cat:"data", opt:true, a:"bJ20", b:"pi", pts:[[540,204],[636,204],[636,316],[930,316],[930,520],[950,520]], title:"Ajuste de imagen por serial (opcional)",
    from:"Placa J20, headers J5 y J3", to:"Raspberry Pi 5, pines 8, 10 y 14",
    rows:[["J20 J5-5 TX (5 V)","Pi pin 10 GPIO15 RXD","1 kΩ en serie y 2 kΩ a GND"],["Pi pin 8 GPIO14 TXD","J20 J5-3 RX","directo"],["Pi pin 14 GND","J20 J3-6 GND","referencia del serial"]],
@@ -116,7 +116,7 @@ const STEPS = [
   {t:"Relé y LED verde", d:"D7 activa el LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3.", hl:["p-j20","c-led","p-j22"]},
   {t:"DCO habilita energía", d:"La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3.3, +5 y +12 V.", hl:["p-j20","c-dco","p-pav"]},
   {t:"Inicialización del IVAD", d:"500 ms después, el ATmega envía la secuencia I2C por D4 y D5 (chasis J20-1 y 2) y carga desde la EEPROM la geometría y el brillo guardados.", hl:["p-j20"]},
-  {t:"Arrancan la Pi y el amplificador", d:"El +5 V llega al PAM8403; la Pi ya tiene energía de su fuente oficial y tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.", hl:["c-5vamp"]},
+  {t:"Arrancan la Pi y el amplificador", d:"La Pi ya tiene energía de su fuente oficial y alimenta el PAM8403 por los pines 4 y 6; tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos.", hl:["c-5vamp"]},
   {t:"Imagen", d:"HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC.", hl:["c-hdmi","c-usb","c-vga","p-j20"]},
   {t:"Sonido", d:"Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16).", hl:["c-aud","c-spk","p-j22"]},
   {t:"Apagado", d:"Apaga la Pi con sudo poweroff. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente.", hl:["c-vga","c-btn"]}
@@ -141,7 +141,7 @@ const PINS = {
     {t:"J4, audífonos frontales", s:"Salidas hacia los jacks del chasis.", h:["Pin","Señal",""], rows:[["1","H2 derecho",""],["2","H2 izquierdo",""],["3","H2 sense",""],["4","H1 sense",""],["5","H1 derecho",""],["6","H1 izquierdo",""]]},
     {t:"Micrófono, J3 y jumpers", s:"Según la nota del esquemático Rev 2. Solo si usarás el micrófono del chasis con una tarjeta de sonido USB. Los pads están en la cara inferior.", h:["Modo o ref.","Qué soldar o qué hace",""], rows:[["Con circuito (electret)","JP1 y JP2 pads 1–2",""],["Directo al equipo","JP2 pads 2–3, JP1 abierto",""],["JP3","solo para probar 5 V: no lo sueldes",""],["J3 punta","señal del micrófono",""],["J3 anillo","polarización (R3 2.2 kΩ, C1 1 µF)",""],["J3 manga","GND",""],["J1 2×13","header al arnés, cara inferior",""]]}]},
   "b-dc":{name:"Placa DC", cards:[
-    {t:"J1, bornera de 10", s:"Rieles de salida.", h:["Borne","Riel","Uso propuesto"], rows:[["1","GND","libre"],["2","GND","amplificador"],["3, 4","+12 V","libre"],["5","+5 V","libre"],["6","+5 V","amplificador"],["7, 8","+3.3 V","libre"],["9","+8 V standby, +12 V encendido","libre"],["10","+15 V standby, +24 V encendido","opción B de alimentación"]]},
+    {t:"J1, bornera de 10", s:"Rieles de salida.", h:["Borne","Riel","Uso propuesto"], rows:[["1","GND","libre"],["2","GND","libre"],["3, 4","+12 V","libre"],["5","+5 V","libre"],["6","+5 V","libre"],["7, 8","+3.3 V","libre"],["9","+8 V standby, +12 V encendido","libre"],["10","+15 V standby, +24 V encendido","opción B de alimentación"]]},
     {t:"J2, bornera de 4", s:"En la serigrafía: +AC, −AC, PT, DCO.", h:["Borne","Señal","Conecta con"], rows:[["1","DCO","J20 J1-5"],["2","PT","libre"],["3","−AC","J22 J2-2"],["4","+AC","J22 J2-1"]]},
     {t:"Ventilador", s:"Header de 4 pines con PWM y tacómetro en puntos de prueba.", h:["Ref.","Función",""], rows:[["M1-1","GND",""],["M1-2","V ventilador (JP1)",""],["M1-3 / TP1","tacómetro",""],["M1-4 / TP2","PWM",""],["JP1","puente a +5 V o a +12 V",""]]}]},
   "pi":{name:"Pi 5", cards:[
@@ -186,7 +186,7 @@ const PI_CARDS = [
     code("# /boot/firmware/config.txt\ndtoverlay=vc4-kms-v3d\n# solo si usas el UART con la J20\ndtparam=uart0=on") +
     code("vcgencmd get_throttled       # esperado: throttled=0x0\nscreen /dev/ttyAMA0 115200   # luego presiona p") +
     `<p class="muted">Si la imagen no sincroniza, prueba <code>1024x768M@75D</code> (timings CVT) o baja a <code>800x600@95D</code>. Mantén la frecuencia horizontal cerca de 60 kHz.</p>`},
-  {t:"Ajuste de imagen por serial", html:()=>table(["Tecla","Ajuste",""],[["a / s","posición horizontal",""],["w / z","posición vertical",""],["d / f","ancho",""],["r / c","alto",""],["g / h","contraste − / +",""],["j / k","brillo − / +",""],["x / v","paralelogramo",""],["b / n","keystone",""],["t / y","rotación",""],["u / i","pincushion",""],["p","mostrar valores",""],["o","apagar la CRT",""]]) + `<p class="muted">Solo responde con la CRT encendida. Si la Pi está en el riel conmutado, <code>o</code> también le corta la energía.</p>`},
+  {t:"Ajuste de imagen por serial", html:()=>table(["Tecla","Ajuste",""],[["a / s","posición horizontal",""],["w / z","posición vertical",""],["d / f","ancho",""],["r / c","alto",""],["g / h","contraste − / +",""],["j / k","brillo − / +",""],["x / v","paralelogramo",""],["b / n","keystone",""],["t / y","rotación",""],["u / i","pincushion",""],["p","valores iniciales (no los actuales)",""],["o","apagar la CRT",""]]) + `<p class="muted">Solo responde con la CRT encendida. Si la Pi está en el riel conmutado, <code>o</code> también le corta la energía.</p>`},
   {t:"Qué cambia respecto de la guía original (Pi 4)", html:()=>`<ul class="notes">
     <li><code>vc4-fkms-v3d</code> ya no existe en Pi 5: usa <code>vc4-kms-v3d</code>.</li>
     <li><code>hdmi_ignore_edid</code>, <code>hdmi_group</code> y <code>hdmi_mode</code> se ignoran con KMS: el modo va en <code>cmdline.txt</code>.</li>
@@ -213,7 +213,7 @@ const CHECKS = [
     "vcgencmd get_throttled devuelve 0x0 con CPU y USB bajo carga.",
     "Imagen estable a 1024×768 y 75 Hz.",
     "Audio en ambos parlantes, sin zumbido.",
-    "Si usas UART: la tecla p muestra los ajustes actuales.",
+    "Si usas UART: los ajustes se leen y se guardan por serie (paso 10.3).",
     "sudo poweroff: la CRT se apaga sola en unos 3 minutos."]}
 ];
 
@@ -877,7 +877,7 @@ function buildWires(){
     ["c-usb",  world(pi,pi.userData.usbA), world(adp,adp.userData.usb), UY, UY, 16],
     ["c-aud",  world(adp,adp.userData.jack), world(amp,amp.userData.inp), UY, UY, 12],
     ["c-spk",  world(amp,amp.userData.out), P("J22","J2",8), UY, n22, 12],
-    ["c-5vamp",P("DC","J1",6), world(amp,amp.userData.pwr), nDC, UY, 14],
+    ["c-5vamp",world(pi,pi.userData.pin(4)), world(amp,amp.userData.pwr), UY, UY, 14],
     ["c-uart", P("J20","J5",null,12), world(pi,pi.userData.pin(10)), n20, UY, 20],
     ["c-amber",world(pi,pi.userData.pin(16)), P("J22","J2",5), UY, n22, 22],
     ["p-j20",  T.nodes.chJ20.position.clone(), P("J20","J2",null,-2), n20.clone().negate(), n20.clone().negate(), 4],
@@ -1049,10 +1049,10 @@ const CABLES=[
   casa:["Cable de alarma 4 × 22 AWG (el de la figura).","Dos pares de un cable UTP.","Cable de parlante transparente, uno por canal."],
   warn:["Salida BTL: ningún − va a GND ni se une con el otro −."],
   jk:{d:4.6,t:0.6,col:CW.wht},w:[[0.69,-0.69,0.64,7,1.35,CW.red],[-0.69,-0.69,0.64,7,1.35,CW.blk],[-0.69,0.69,0.64,7,1.35,CW.wht],[0.69,0.69,0.64,7,1.35,CW.grn]]},
- {id:"k-5v",name:"Par 22 AWG rojo y negro",use:"+5 V del down converter al PAM8403",conns:["c-5vamp"],tramos:"1",hilos:"2",dia:"Ø 1,4–1,6 mm por hilo",
+ {id:"k-5v",name:"Par 22 AWG rojo y negro",use:"+5 V de la Pi (pines 4 y 6) al PAM8403",conns:["c-5vamp"],tramos:"1",hilos:"2",dia:"Ø 1,4–1,6 mm por hilo",
   spec:[["Calibre","22 AWG (20 si lo tienes)"],["Corriente","Hasta ~1,5 A en picos de volumen"],["Tipo","Multifilar"]],
   casa:["Hilos rojo y negro de una fuente ATX.","Dos hilos de un cable de alarma."],
-  warn:["Usa J1-6 y J1-2, no los bornes de la Pi, para no empalmar dos cables en una misma borna."],
+  warn:["No lo conectes a la Down Converter con un módulo común: se requiere una placa que soporte subidas de voltaje."],
   w:[[-0.78,0,0.64,7,1.5,CW.red],[0.78,0,0.64,7,1.5,CW.blk]]},
  {id:"k-aud",name:"Cable de audio blindado",use:"Jack del adaptador a la entrada del PAM8403",conns:["c-aud"],tramos:"1",hilos:"2 + malla",dia:"Ø 3–4 mm",
   spec:[["Conductores","Izquierdo, derecho y malla (GND)"],["Conector","3,5 mm macho en el lado del adaptador"],["Blindaje","Espiral o malla de cobre"]],
@@ -1071,7 +1071,7 @@ const USAR={
  "k-ac":{u:"cable celeste + cable café",d:"Café → +AC (J22 J2-1 → DC J2-4) · celeste → −AC (J22 J2-2 → DC J2-3). Déjalos dentro de la chaqueta negra.",l:"40 cm del cable negro",w:[NEG(-1.25,CAF),NEG(1.25,CEL)]},
  "k-sig":{u:"Ethernet-colores (trozo 1)",d:"Naranja → DCO · blanco-naranja → botón · marrón → LED verde · blanco-marrón → LED ámbar (opcional).",l:"4 hilos de 40 cm",w:[ETH(-1.5,"#f08a24"),ETH(-0.5,"#f1f1ed"),ETH(0.5,"#7a4b2a"),ETH(1.5,"#f1f1ed")]},
  "k-spk":{u:"Ethernet-colores (trozo 1)",d:"Par azul = izquierdo: azul → L+ (J2-8), blanco-azul → L− (J2-7) · par verde = derecho: verde → R+ (J2-10), blanco-verde → R− (J2-9). Deja cada par trenzado.",l:"4 hilos de 35 cm",jk:null,w:[ETH(-1.5,"#2f6fd1"),ETH(-0.5,"#f1f1ed"),ETH(0.5,"#2e9b4a"),ETH(1.5,"#f1f1ed")]},
- "k-5v":{u:"cable café + cable celeste",d:"Café → +5 V (DC J1-6 → VCC) · celeste → GND (DC J1-2 → GND). Usa otro trozo del cable negro, distinto al de 24 VAC.",l:"40 cm del cable negro",w:[NEG(-1.25,CAF),NEG(1.25,CEL)]},
+ "k-5v":{u:"cable café + cable celeste",d:"Café → +5 V (Pi pin 4 → VCC) · celeste → GND (Pi pin 6 → GND), con Dupont en el extremo de la Pi. Usa otro trozo del cable negro, distinto al de 24 VAC.",l:"40 cm del cable negro",w:[NEG(-1.25,CAF),NEG(1.25,CEL)]},
  "k-aud":{u:"Cable de audio blindado (por conseguir)",d:"Un auxiliar 3,5 mm macho cortado: punta → L, anillo → R, malla → GND.",l:"30 cm"},
  "k-uart":{u:"Ethernet-colores (trozo 2)",d:"Naranja → Pi pin 8 a J20 J5-3 · verde → J20 J5-5 a divisor a Pi pin 10 · marrón → Pi pin 14 a J20 J3-6.",l:"3 hilos de 50 cm",w:[ETH(-1.1,"#f08a24"),ETH(0,"#2e9b4a"),ETH(1.1,"#7a4b2a")]}
 };

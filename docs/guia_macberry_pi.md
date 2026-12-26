@@ -168,7 +168,7 @@ Para una instalación limpia, profesional y libre de errores de cableado, se dis
 ![Placa J22 Instalada](../originales/imagenes/J22_board_installed.jpg "Placa adaptadora J22 instalada")
 
 ### 6.3. Placa Reductora / Down Converter Breakout Board
-- **Función:** Se conecta a la placa reductora original de Apple para extraer tensiones continuas reguladas (**+12V, +5V, +3.3V**) y alimentar el amplificador de audio y un ventilador de refrigeración.
+- **Función:** Se conecta a la placa reductora original de Apple para extraer tensiones continuas reguladas (**+12V, +5V, +3.3V**) y alimentar un ventilador de refrigeración. El amplificador de audio se alimenta desde la Pi (pines 4 y 6). Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse.
 - [Descargar archivos Gerber de la Placa Reductora (serigrafía en español)](../hardware/placas_individuales/DownConverter/fabricacion/imac_g3_down_converter_board_adapter_es_gerber.zip)
 - [Ver Esquema en PDF de la Placa Reductora](../originales/esquemas_pdf/down_converter_breakout_board_schematic.pdf)
 - [BOM interactiva de la Placa Reductora en español](../hardware/placas_individuales/DownConverter/ibom_es.html)
@@ -279,7 +279,7 @@ Puedes abrir un emulador de terminal serie (como PuTTY, Minicom o el monitor ser
 | `g` / `h` | Contraste (Disminuir / Aumentar) | `j` / `k` | Brillo (Disminuir / Aumentar) |
 | `x` / `v` | Inclinación paralelogramo (Izq / Der) | `b` / `n` | Corrección trapezoidal (Top / Bottom) |
 | `t` / `y` | Rotación de imagen (Antihorario / Horario) | `u` / `i` | Efecto cojín / Pincushion (Expandir / Contraer) |
-| `p` | Imprimir valores actuales en consola | `o` | Apagar circuitería CRT |
+| `p` | Imprimir los valores iniciales del sketch (no los actuales) | `o` | Apagar circuitería CRT |
 
 ### 10.2. Panel de Control Gráfico en Java (`ImacG3DVDisplayProperties`)
 El repositorio incluye una aplicación gráfica desarrollada en Java Swing en [`utilidades/ImacG3DVDisplayProperties/`](../utilidades). Permite calibrar la pantalla de forma visual mediante botones interactivos:

@@ -88,9 +88,9 @@ MB.CABLES = [
   { id: "c_spk", cat: "Audio", titulo: "Parlantes", ruta: "indiv", desde: "PAM8403, salidas", hacia: "Placa J22, J2-7 a J2-10", cable: "22 AWG, 4 hilos, respeta la polaridad",
     filas: [["L−", "J22 J2-7", "chasis J22-16"], ["L+", "J22 J2-8", "chasis J22-14"], ["R−", "J22 J2-9", "chasis J22-15"], ["R+", "J22 J2-10", "chasis J22-13"]],
     notas: ["El PAM8403 es [[BTL]]: las salidas «−» **no son GND**. No las unas entre sí ni a tierra.", "La J22 no amplifica; solo lleva estos cables a los parlantes originales de 28 mm y 4 Ω."] },
-  { id: "c_amp5", cat: "Energía DC", titulo: "+5 V al amplificador", ruta: "indiv", desde: "Placa Down Converter, J1-6 y J1-2", hacia: "PAM8403, VCC y GND", cable: "22 AWG",
-    filas: [["DC J1-6 +5 V", "VCC", ""], ["DC J1-2 GND", "GND", ""]],
-    notas: ["Usa la segunda borna de +5 V y GND para no empalmar con la línea de la Pi."] },
+  { id: "c_amp5", cat: "Energía DC", titulo: "+5 V al amplificador", ruta: "indiv", desde: "Raspberry Pi 5, pines 4 y 6 (GPIO)", hacia: "PAM8403, VCC y GND", cable: "22 AWG o Dupont",
+    filas: [["Pi pin 4 +5 V", "VCC", ""], ["Pi pin 6 GND", "GND", ""]],
+    notas: ["El amplificador queda encendido mientras la Pi tenga energía, aunque la CRT esté apagada.", "Conecta con la Pi desenchufada: un corto en el pin de 5 V puede dañarla.", "Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse."] },
   { id: "c_pi5v", cat: "Energía DC", titulo: "+5 V a la Raspberry Pi 5", ruta: "indiv", si: { alim: ["A"] }, desde: "Placa Down Converter, J1-5 y J1-1", hacia: "Raspberry Pi 5, pines 2, 4 y 6 (GPIO)", cable: "18–20 AWG, lo más corto posible",
     filas: [["DC J1-5 +5 V", "Pi pin 2 y pin 4", "ideal: un cable a cada pin"], ["DC J1-1 GND", "Pi pin 6", ""]],
     notas: ["Riel conmutado: la Pi enciende y se apaga junto con la CRT.", "Por GPIO no hay negociación USB-PD. Agrega `usb_max_current_enable=1` solo si el riel entrega 5 A reales.", "Valida bajo carga: `vcgencmd get_throttled` debe devolver `0x0`."] },
@@ -130,7 +130,7 @@ MB.CABLES = [
     filas: [["J2-1…4", "T_DC_J2-1…4", "pin a pin"]], notas: ["Aquí llegan 24 VAC (por las pistas del master) y DCO."] },
   { id: "m_audio", cat: "Audio", titulo: "Audio del adaptador al master", ruta: "master", desde: "Adaptador, jack 3,5 mm", hacia: "Master, J_AUDIO_IN (1×3: L, GND, R)", cable: "Cable 3,5 mm blindado de 3 hilos",
     filas: [["Punta", "J_AUDIO_IN-1 (L)", ""], ["Manga", "J_AUDIO_IN-2 (GND)", ""], ["Anillo", "J_AUDIO_IN-3 (R)", ""]],
-    notas: ["El PAM8403 (módulo) va montado sobre el master: sus +5 V, GND y salidas a parlantes ya están ruteadas."] },
+    notas: ["El PAM8403 (módulo) va montado sobre el master: sus +5 V, GND y salidas a parlantes ya están ruteadas.", "En el master, la pista de +5 V de U_AMP viene de la Down Converter: no sueldes el pin VCC del módulo al master; llévalo con un cable al pin 4 de la Pi."] },
   { id: "m_gpio", cat: "Datos", titulo: "GPIO de la Pi ↔ J_PI_GPIO", ruta: "master", desde: "Raspberry Pi 5, fila par de pines 2–16", hacia: "Master, J_PI_GPIO (1×8)", cable: "8 hilos o conector Dupont 1×8",
     filas: [["pines 2 y 4", "+5 V", "alimentación de la Pi (opción A)"], ["pin 6", "GND", ""], ["pin 8 (GPIO14 TXD)", "SERIAL_RX", "a J20 J5-3"], ["pin 10 (GPIO15 RXD)", "PI_RXD", "desde J5-5 vía divisor"], ["pin 12", "sin conexión", ""], ["pin 14", "GND", "referencia del serial"], ["pin 16 (GPIO23)", "LED ámbar", "a J22 J2-5"]],
     notas: ["El master lleva +5 V a estos pines (opción A). Con la fuente oficial (opción F) **no conectes los pines 2 y 4**.", "Es la única conexión de datos y energía entre la Pi y el master."] }
@@ -161,7 +161,7 @@ MB.PINES = [
   { id: "j22mic", titulo: "Placa J22 · micrófono, J3 y jumpers", sub: "Solo si usas el micrófono del chasis con una tarjeta de sonido USB. Los pads están en la cara inferior.", cab: ["Modo o ref.", "Qué soldar o qué hace"],
     filas: [["Con circuito (electret)", "JP1 y JP2 pads 1–2"], ["Directo al equipo", "JP2 pads 2–3, JP1 abierto"], ["JP3", "solo para probar 5 V: no lo sueldes"], ["J3 punta", "señal del micrófono"], ["J3 anillo", "polarización (R3 2,2 kΩ, C1 1 µF)"], ["J3 manga", "GND"], ["J1 2×13", "header al arnés, cara inferior"]] },
   { id: "dcj1", titulo: "Placa Down Converter · J1, bornera de 10", sub: "Rieles de salida.", cab: ["Borne", "Riel", "Uso propuesto"],
-    filas: [["1", "GND", "libre (Pi en opción A)"], ["2", "GND", "amplificador"], ["3, 4", "+12 V", "libre"], ["5", "+5 V", "libre (Pi en opción A)"], ["6", "+5 V", "amplificador"], ["7, 8", "+3,3 V", "libre"], ["9", "+8 V standby, +12 V encendido", "libre"], ["10", "+15 V standby, +24 V encendido", "opción B de alimentación"]] },
+    filas: [["1", "GND", "libre (Pi en opción A)"], ["2", "GND", "libre"], ["3, 4", "+12 V", "libre"], ["5", "+5 V", "libre (Pi en opción A)"], ["6", "+5 V", "libre"], ["7, 8", "+3,3 V", "libre"], ["9", "+8 V standby, +12 V encendido", "libre"], ["10", "+15 V standby, +24 V encendido", "opción B de alimentación"]] },
   { id: "dcj2", titulo: "Placa Down Converter · J2, bornera de 4", sub: "En la serigrafía: +AC, −AC, PT, DCO.", cab: ["Borne", "Señal", "Conecta con"],
     filas: [["1", "DCO", "J20 J1-5"], ["2", "PT", "libre"], ["3", "−AC", "J22 J2-2"], ["4", "+AC", "J22 J2-1"]] },
   { id: "dcfan", titulo: "Placa Down Converter · ventilador", sub: "Header de 4 pines con PWM y tacómetro en puntos de prueba.", cab: ["Ref.", "Función"],
@@ -218,7 +218,7 @@ MB.SECUENCIA = [
   { t: "Relé y LED verde", x: "D7 activa el relé LCC110, que une el 5 V trickle con PFW y LPIACT (chasis J20-10 y 12). La CRT enciende y el LED verde se prende por J20 J1-6 → J22 J2-3." },
   { t: "DCO habilita energía", x: "La placa analógica activa DCO (chasis J20-5). Pasa por J20 J1-5 a la placa down converter y el PAV habilita +3,3, +5 y +12 V." },
   { t: "Inicialización del IVAD", x: "500 ms después, el ATmega envía la secuencia I²C por D4 y D5 (chasis J20-1 y 2; direcciones 0x46 y 0x53) y carga los ajustes guardados." },
-  { t: "Arrancan la Pi y el amplificador", x: "El +5 V llega al PAM8403; la Pi ya tiene energía de su fuente. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos." },
+  { t: "Arrancan la Pi y el amplificador", x: "La Pi ya tiene energía de su fuente y alimenta el PAM8403 por los pines 4 y 6. La Pi tarda unos segundos en sacar imagen; el ATmega le da hasta 3 minutos." },
   { t: "Imagen", x: "HDMI → adaptador → VGA → J20 J4 → chasis J20 (RGB en 13, 15 y 17; sync en 9 y 11). El ATmega empieza a contar pulsos de VSYNC." },
   { t: "Sonido", x: "Audio del adaptador → PAM8403 → J22 J2-7 a J2-10 → parlantes (chasis J22-13 a 16)." },
   { t: "Apagado", x: "Apaga la Pi con `sudo poweroff`. Sin VSYNC, el ATmega apaga la CRT y los rieles en unos 3 minutos. La Pi sigue alimentada por su fuente: para volver a arrancarla, desenchúfala y enchúfala." }
@@ -289,7 +289,7 @@ MB.DIAG = [
     { t: "Sincronismos mal cableados", c: "H-SYNC = DB15-13 → chasis J20-9; V-SYNC = DB15-14 → chasis J20-11." }] },
   { id: "geometria", s: "La imagen está desplazada, torcida o de otro tamaño", causas: [
     { t: "Falta calibrar", c: "Usa la herramienta de calibración (fase 10): posición, ancho, alto, paralelogramo, keystone, rotación y pincushion." },
-    { t: "Los ajustes no se conservan", c: "Las teclas cambian la imagen pero, según el código del firmware, no escriben la EEPROM. Anota los valores con `p` y fíjalos en la secuencia de inicio del sketch (ver fase 10)." }] },
+    { t: "Los ajustes no se conservan", c: "Las teclas cambian la imagen pero, según el código del firmware, no escriben la EEPROM. Guárdalos con el comando serie 0x06 (ver el paso 10.3)." }] },
   { id: "colores", s: "Colores raros o falta un color", causas: [
     { t: "RGB cruzado o suelto", c: "Rojo/verde/azul = DB15-1/2/3 → chasis J20-17/15/13." },
     { t: "Retornos de masa", c: "Los GND de los coaxiales (J20-14, 16, 18) deben ir a GND. Revisa el cable VGA y la ferrita." }] },
@@ -301,7 +301,7 @@ MB.DIAG = [
   { id: "sin_audio", s: "No se oye nada", causas: [
     { t: "Salida de audio mal elegida", c: "Elige la salida HDMI en el menú de sonido de Raspberry Pi OS." },
     { t: "El adaptador necesita energía", c: "Alimenta el adaptador por USB (cable USB corto desde la Pi)." },
-    { t: "Amplificador sin +5 V", c: "DC J1-6 → VCC y DC J1-2 → GND del PAM8403." },
+    { t: "Amplificador sin +5 V", c: "Pi pin 4 → VCC y Pi pin 6 → GND del PAM8403." },
     { t: "Parlantes mal cableados", c: "L−/L+/R−/R+ → J22 J2-7/8/9/10. Prueba con otro audio para descartar el origen." }] },
   { id: "zumbido", s: "Zumbido o ruido en el audio", causas: [
     { t: "Bucle de masa", c: "Une el GND de entrada al GND del amplificador en un solo punto. La guía original recomienda un aislador de bucle de masa en la línea de audio." },
@@ -346,7 +346,7 @@ MB.COMPRAS = [
     { id: "x6", t: "Cable de audio 3,5 mm blindado de 3 hilos", n: "" },
     { id: "x7", t: "Cable USB corto", n: "Para alimentar el adaptador", si: { usbad: [true] } },
     { id: "x8", t: "Cable 18–20 AWG (potencia y par trenzado de 24 VAC)", n: "", si: { ruta: ["indiv"] } },
-    { id: "x9", t: "Cable 22 AWG (parlantes y +5 V al amplificador)", n: "", si: { ruta: ["indiv"] } },
+    { id: "x9", t: "Cable 22 AWG (parlantes y +5 V al amplificador, este desde los pines 4 y 6 de la Pi)", n: "", si: { ruta: ["indiv"] } },
     { id: "x10", t: "Cable 24–26 AWG (control y serial)", n: "" },
     { id: "x11", t: "Resistencias 1 kΩ y 2 kΩ (divisor del UART)", n: "Ya van soldadas en el master", si: { ruta: ["indiv"], uart: [true] } },
     { id: "x12", t: "Módulo DC-DC (buck) 5 V ≥ 3 A", n: "Opciones B o D", si: { alim: ["B", "D"] } },
