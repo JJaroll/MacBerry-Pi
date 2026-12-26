@@ -746,6 +746,17 @@ function buildPi(){
   g.userData.usbA=new THREE.Vector3(40,8,16);
   return g;
 }
+function buildPanelIO(){
+  const g=new THREE.Group();
+  const b=box(34,1.6,14,0x6b4f2a); b.position.y=0.8; g.add(b);
+  [-9,9].forEach(x=>{
+    const k=box(9,4,9,COL.black); k.position.set(x,3.6,1); g.add(k);
+    const c=box(5,3,5,COL.metal); c.position.set(x,7,1); g.add(c);
+  });
+  g.userData.play=new THREE.Vector3(-9,6,-5);
+  g.userData.b2=new THREE.Vector3(9,6,-5);
+  return g;
+}
 function buildAdapter(){
   const g=new THREE.Group();
   const b=box(52,14,26,COL.black); b.position.y=7; g.add(b);
@@ -777,6 +788,7 @@ const NODE3 = [
   {id:"pi",   label:"Raspberry Pi 5"},
   {id:"adp",  label:"Adaptador HDMI→VGA"},
   {id:"amp",  label:"Amplificador"},
+  {id:"io",   label:"Panel IO"},
   {id:"pav",  label:"Down converter original"},
   {id:"chJ20",label:"Arnés J20"},
   {id:"chJ22",label:"Arnés J22"}
@@ -826,6 +838,8 @@ function build3D(){
   const adp=buildAdapter(); adp.position.set(98,2,30); scene.add(adp); T.nodes.adp=adp;
   const amp=buildAmp(); amp.position.set(26,2,-34); scene.add(amp); T.nodes.amp=amp;
 
+  const io=buildPanelIO(); io.position.set(-58,2,98); scene.add(io); T.nodes.io=io;
+
   const pav=new THREE.Group();
   const pavb=box(112,34,76,0x6b7280,{op:0.9}); pavb.position.y=17; pav.add(pavb);
   const j7=box(8,12,44,COL.black); j7.position.set(58,20,0); pav.add(j7);
@@ -842,7 +856,7 @@ function build3D(){
 
   // etiquetas
   const LBL=[["bJ20",[-10,46,26]],["bJ22",[-4,30,10]],["bDC",[0,28,0]],["pi",[0,24,0]],
-             ["adp",[0,26,0]],["amp",[0,22,0]],["pav",[0,44,0]],["chJ20",[26,-14,-6]],["chJ22",[36,-2,-8]]];
+             ["adp",[0,26,0]],["amp",[0,22,0]],["io",[0,20,0]],["pav",[0,44,0]],["chJ20",[26,-14,-6]],["chJ22",[36,-2,-8]]];
   LBL.forEach(([id,off])=>{
     const n=NODE3.find(x=>x.id===id);
     const sp=label(n.label,10);
@@ -884,8 +898,12 @@ function buildWires(){
   const P=(k,r,p,l)=>boardPoint(k,r,p,l);
   const world=(node,local)=>node.localToWorld(local.clone());
   const n20=bn("J20"), n22=bn("J22"), nDC=bn("DC");
-  const pi=T.nodes.pi, adp=T.nodes.adp, amp=T.nodes.amp;
+  const pi=T.nodes.pi, adp=T.nodes.adp, amp=T.nodes.amp, io=T.nodes.io;
+  const piJ2=new THREE.Vector3(-37,4,11);   // header J2, posición aproximada
   const defs=[
+    ["c-io-play", world(io,io.userData.play), P("J20","J5",4,12), UY, n20, 34],
+    ["c-io-b2", world(io,io.userData.b2), world(pi,pi.userData.pin(11)), UY, UY, 30],
+    ["c-front", P("J22","J2",4), world(pi,piJ2), n22, UY, 30],
     ["c-ac",   P("J22","J2",1), P("DC","J2",4), n22, nDC, 10],
     ["c-dco",  P("J20","J1",5), P("DC","J2",1), n20, nDC, 26],
     ["c-btn",  P("J22","J2",4), P("J20","J1",1), n22, n20, 16],
@@ -1013,7 +1031,7 @@ function apply3(){
 function explode3(v){
   const was=st3.ex; st3.ex=v;
   if(v>0 && st3.sel){ st3.sel=null; st3.type=null; renderPanel3(); }
-  const dirs={bJ20:[.9,.15,.2],bJ22:[0,.3,-.9],bDC:[-.8,.15,.2],pi:[-.1,.1,.9],adp:[.8,.15,.5],amp:[.1,.7,-.2],pav:[-1,.05,-.4],chJ20:[1.3,.2,.2],chJ22:[0,.45,-1.3]};
+  const dirs={bJ20:[.9,.15,.2],bJ22:[0,.3,-.9],bDC:[-.8,.15,.2],pi:[-.1,.1,.9],adp:[.8,.15,.5],amp:[.1,.7,-.2],io:[-.6,.1,.9],pav:[-1,.05,-.4],chJ20:[1.3,.2,.2],chJ22:[0,.45,-1.3]};
   Object.keys(dirs).forEach(id=>{
     const n=T.nodes[id]; if(!n) return;
     if(!n.userData.p0) n.userData.p0=n.position.clone();
@@ -1032,7 +1050,7 @@ function renderPanel3(){
       const nd=NODES.find(x=>x.id===n.id);
       return `<button class="lbtn" data-nd3="${n.id}"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;color:var(--text-muted)">${nd.kind==="board"?"memory":nd.kind==="pi"?"developer_board":nd.kind==="chassis"?"cable":"widgets"}</span>${esc(nd.title)}</button>`;
     }).join("")+'</div>';
-    h+='<p class="sec-t">Cables</p><div class="list-btns">'+["c-ac","c-dco","c-btn","c-led","c-vga","c-hdmi","c-aud","c-spk","c-5vamp","c-uart","c-amber"].map(id=>{
+    h+='<p class="sec-t">Cables</p><div class="list-btns">'+["c-ac","c-dco","c-btn","c-led","c-vga","c-hdmi","c-aud","c-spk","c-5vamp","c-uart","c-amber","c-io-play","c-io-b2","c-front"].map(id=>{
       const c=CONNS.find(x=>x.id===id);
       return `<button class="lbtn" data-go3="${id}"><span class="dot${c.opt?" dash":""}" style="background:${cvar(CATS[c.cat].color)}"></span>${esc(c.title)}</button>`;
     }).join("")+'</div>';
