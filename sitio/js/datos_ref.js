@@ -240,7 +240,8 @@ MB.TECLAS = [
 
 /* ---------- Modos de video ---------- */
 MB.MODOS = [
-  { id: "1024", nombre: "1024×768 a 75 Hz", cmd: "video=HDMI-A-1:1024x768@75D", alt: "video=HDMI-A-1:1024x768M@75D", modeline: "Modeline \"1024x768\" 78.75 1024 1044 1140 1328 768 781 784 820 +hsync +vsync ratio=4:3", rec: true },
+  { id: "1024a", nombre: "1024×768 a 72 Hz con audio (probado)", cmd: "video=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin", alt: "video=HDMI-A-1:1024x768@75D", modeline: "Modeline \"1024x768\" 78.75 1024 1044 1140 1328 768 781 784 820 +hsync +vsync ratio=4:3", rec: true },
+  { id: "1024", nombre: "1024×768 a 75 Hz", cmd: "video=HDMI-A-1:1024x768@75D", alt: "video=HDMI-A-1:1024x768M@75D", modeline: "Modeline \"1024x768\" 78.75 1024 1044 1140 1328 768 781 784 820 +hsync +vsync ratio=4:3" },
   { id: "800", nombre: "800×600 a 95 Hz", cmd: "video=HDMI-A-1:800x600@95D", alt: "video=HDMI-A-1:800x600M@95D", modeline: "Modeline \"800x600\" 62.40 800 821 901 1040 600 609 612 644 +hsync +vsync ratio=4:3" },
   { id: "640", nombre: "640×480 a 117 Hz", cmd: "video=HDMI-A-1:640x480@117D", alt: "video=HDMI-A-1:640x480M@117D", modeline: "Modeline \"640x480\" 49.90 640 657 721 832 480 481 484 514 +hsync +vsync ratio=4:3" }
 ];
@@ -479,7 +480,8 @@ MB.DESCARGAS = [
     { t: "edidSimulator.ino", p: "firmware/edidSimulator/edidSimulator.ino" },
     { t: "init_ivad.py (solo sin placa J20)", p: "firmware/init_ivad.py" },
     { t: "edid.bin (EDID del iMac G3)", p: "firmware/edid.bin" },
-    { t: "Utilidad Java de calibración (.jar)", p: "utilidades/ImacG3DVDisplayProperties/dist/ImacG3DVDisplayProperties.jar" },
+    { t: "Instalador de ajustes de la Pi", p: "utilidades/ajustes_pi/instalar.sh" },
+    { t: "Utilidad Java original (no compatible con este firmware)", p: "utilidades/ImacG3DVDisplayProperties/dist/ImacG3DVDisplayProperties.jar" },
     { t: "RXTXcomm.jar (necesario para la utilidad)", p: "utilidades/ImacG3DVDisplayProperties/dist/lib/RXTXcomm.jar" },
     { t: "Modelines (texto)", p: "docs/traducciones/imac_g3_modelines.txt" }
   ] },

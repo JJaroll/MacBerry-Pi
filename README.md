@@ -47,7 +47,7 @@ MacBerry-Pi/
 │  ├─ master_pcb/                      master v5: KiCad, Gerber, DXF/SVG 1:1, vistas previas
 │  └─ contribuciones_rudy/             HAT RPiG3iMac y breakout J20 de Rudy (reng.ca), KiCad + Gerber
 ├─ firmware/                           Arduino (inicialización IVAD, simulador EDID), init_ivad.py y edid.bin
-├─ utilidades/                         instalar_macberrypi (graba el ATmega), generar_ibom y ImacG3DVDisplayProperties (Java)
+├─ utilidades/                         instalar_macberrypi (graba el ATmega), ajustes_pi (video, audio y calibración), generar_ibom y ImacG3DVDisplayProperties (Java)
 ├─ visores/                            HTML autónomos: 3D, cableado sin master, cableado con master, visor STL
 ├─ stl/
 │  ├─ pcb/                             master y placas individuales en STL (1:1, 1,6 mm)

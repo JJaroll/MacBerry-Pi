@@ -1,0 +1,10 @@
+[Unit]
+Description=Audio por HDMI por defecto
+After=wireplumber.service pipewire-pulse.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/audio-hdmi.sh
+
+[Install]
+WantedBy=default.target

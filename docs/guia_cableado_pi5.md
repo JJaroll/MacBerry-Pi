@@ -262,7 +262,11 @@
 - La Pi no depende de la CRT: apágala con `sudo poweroff`. Para que el botón frontal la encienda y apague, ver la [opción F](#f--cargador-oficial-independiente--botón-sincronizado).
 - Valida bajo carga: `vcgencmd get_throttled` debe devolver `0x0`.
 
-#### Ajuste de imagen por serial (opcional) *(opcional)*
+#### Ajuste de imagen
+
+Usa `ajustar-crt` ([`utilidades/ajustes_pi`](../utilidades/ajustes_pi/LEEME.md)): controles deslizantes y guardado. Las teclas de abajo no guardan.
+
+### Ajuste de imagen por serial (opcional) *(opcional)*
 
 - **Categoría:** Datos
 - **Desde:** Placa J20, headers J5 y J3
@@ -634,7 +638,8 @@ Fuente oficial por USB-C (opción F). Si eliges otra, revisa la [sección 6](#6-
 
 ```
 # Al final de la única línea de /boot/firmware/cmdline.txt
-video=HDMI-A-1:1024x768@75D
+# (lo aplica utilidades/ajustes_pi/instalar.sh, junto con el EDID con audio)
+video=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin
 ```
 
 ```
@@ -756,7 +761,7 @@ El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda 
 | Pulsación corta, todo apagado | enciende | arranca (a través de D2) |
 | Pulsación corta, CRT apagada | enciende | sigue encendida o despierta del reposo |
 | Mantenido 2 s | se apaga | `macberry_poder.py` la apaga por software |
-| Dos pulsaciones cortas en ▶ | se apaga | queda en reposo |
+| Dos pulsaciones cortas en ▶ | se apaga | queda en reposo (experimental: sin `deep` en `/sys/power/mem_sleep` sigue encendida) |
 
 **Cableado:** J22 J2-4 va directo a J20 J1-1 y, por un diodo Schottky (1N5819, barra hacia el botón), a la señal del header J2 de la Pi 5. **No unas J2 directo con J1-1**: ese punto está a 5 V. ▶ va a J20 J5-4 y COM a J3-6.
 

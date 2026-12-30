@@ -327,7 +327,10 @@ MB.FASES = [
     { t: "p", x: "Con la Pi 5 el modo se fija en `cmdline.txt` (las directivas `hdmi_*` antiguas se ignoran con [[KMS]]). El generador crea los textos a tu medida:" },
     { t: "w", w: "pi5cfg" },
     { t: "aviso", n: "aviso", x: "`cmdline.txt` es **una sola línea**: añade el texto al final de esa línea, con un espacio delante, sin saltos de línea." },
-    { t: "aviso", n: "info", x: "La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95 y 640×480@117), todos con ~60 kHz de frecuencia horizontal. 1024×768 a 60 Hz **no** funciona." }
+    { t: "aviso", n: "info", x: "La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95 y 640×480@117), todos con ~60 kHz de frecuencia horizontal. 1024×768 a 60 Hz **no** funciona." },
+    { t: "h", x: "Instalación automática (adaptador con salida de audio)" },
+    { t: "p", x: "Copia el EDID con audio, fija el modo a 72 Hz, deja el audio en HDMI en cada arranque e instala `ajustar-crt`." },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "git clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/ajustes_pi/instalar.sh\nsudo reboot" }
   ] },
   { id: "9.3", t: "Alimentación de la Pi: valida bajo carga", b: [
     { t: "cod", l: "bash", x: "vcgencmd get_throttled   # esperado: throttled=0x0\nstress-ng --cpu 4 --timeout 60s   # (sudo apt install stress-ng) mientras repites el comando" },
@@ -344,19 +347,20 @@ MB.FASES = [
   ] },
   { id: "9.5", t: "Prueba la imagen en la CRT", b: [
     { t: "num", i: ["Apaga la Pi y llévala al iMac. Conéctala al adaptador HDMI→VGA y este a J4 de la J20.", "Pulsa el botón del iMac: la CRT enciende y la Pi arranca.", "Espera unos segundos: debes ver el arranque a 1024×768."] },
-    { t: "ok", x: "Imagen estable a 1024×768 y 75 Hz." },
+    { t: "ok", x: "Imagen estable a 1024×768 (72 Hz con el EDID con audio)." },
     { t: "fallo", x: "Si no sincroniza: prueba `1024x768M@75D` (timings CVT) o baja a `800x600@95D`. Ver **Diagnóstico**." },
     { t: "tabla", c: ["Modo", "Modeline (referencia para Linux/X11)"], f: [["1024×768", "Modeline \"1024x768\" 78.75 1024 1044 1140 1328 768 781 784 820 +hsync +vsync"], ["800×600", "Modeline \"800x600\" 62.40 800 821 901 1040 600 609 612 644 +hsync +vsync"], ["640×480", "Modeline \"640x480\" 49.90 640 657 721 832 480 481 484 514 +hsync +vsync"]] }
   ] },
   { id: "9.6", t: "Prueba el audio", b: [
-    { t: "num", i: ["En el menú de sonido de Raspberry Pi OS, elige la salida **HDMI**.", "Prueba: `speaker-test -c2 -t wav` (debes oír izquierda y derecha).", "Sin sonido: alimenta el adaptador por USB (si la pide) y revisa el +5 V del amplificador."] },
-    { t: "ok", x: "Audio en ambos parlantes, sin zumbido." }
+    { t: "num", i: ["El instalador del paso 9.2 deja **HDMI** como salida por defecto. Sin él, elígela en el menú de sonido.", "Prueba: `speaker-test -c2 -t wav` (debes oír izquierda y derecha).", "Sin sonido: alimenta el adaptador por USB (si la pide) y revisa el +5 V del amplificador."] },
+    { t: "ok", x: "Audio en ambos parlantes, sin zumbido." },
+    { t: "aviso", n: "aviso", x: "Si chicharrea, baja el potenciómetro del amplificador y deja alto el volumen de la Pi. Con el amplificador y un lector de DVD alimentados desde la Pi medimos **caídas de voltaje** aun con la fuente oficial (`vcgencmd get_throttled` = 0x50000). Si te pasa, alimenta esos consumos aparte, con GND común." }
   ] },
   { id: "9.7", t: "Botón frontal: encender y apagar todo", si: { alim: "F" }, b: [
     { t: "p", x: "El botón frontal acciona la CRT y, a través del diodo D2, la Pi: pulsación corta enciende o despierta; mantenido 2 s apaga ambas. ▶ (paso 7.7) va aparte, a J5-4. **No unas J2 directo con J20 J1-1**: ese punto está a 5 V." },
     { t: "w", w: "mod", m: "fro", v: "all" },
     { t: "h", x: "Instalar los programas en la Pi" },
-    { t: "p", x: "El ATmega necesita el firmware de este repositorio (fase 5). El instalador configura la Pi para que espere el botón, se apague al mantenerlo y toque un sonido al arrancar. Para el reposo con ▶ usa `instalar.sh io` y activa la suspensión a RAM (ver `utilidades/botones_io/LEEME.md`)." },
+    { t: "p", x: "El ATmega necesita el firmware de este repositorio (fase 5). El instalador configura la Pi para que espere el botón, se apague al mantenerlo y toque un sonido al arrancar. El reposo con ▶ dos veces es **experimental**: la Pi 5 del montaje de referencia no tiene suspensión a RAM, así que ahí solo se apaga la CRT." },
     { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y git\ngit clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/botones_io/instalar.sh\nsudo reboot" },
     { t: "ok", x: "Con todo apagado y el iMac enchufado, la Pi no arranca sola. Una pulsación corta del botón frontal enciende la CRT y arranca la Pi; mantenerlo 2 s apaga ambas." },
     { t: "aviso", n: "info", x: "El amplificador se alimenta desde los pines 4 (+5 V) y 6 (GND) de la Pi. Es posible conectar el amplificador directamente a la Down Converter (J1-6 y J1-2), pero se requiere una placa capaz de manejar subidas de voltaje. Un módulo PAM8403 común admite 5,5 V como máximo de trabajo y puede quemarse." },
@@ -371,24 +375,19 @@ MB.FASES = [
 /* ======================= 10 ======================= */
 { id: 10, ico: "10", t: "Calibrar y cerrar", r: "Ajustar la geometría de la imagen y cerrar el iMac.", pasos: [
   { id: "10.1", t: "Calibra la imagen", b: [
-    { t: "p", x: "El ATmega acepta teclas por serie (115200 baudios) para ajustar la geometría, el brillo y el contraste en tiempo real. Prueba cada tecla aquí para ver qué hace:" },
+    { t: "p", x: "Con la CRT **encendida**, abre una terminal **en el escritorio** de la Pi (no por SSH) y ejecuta `ajustar-crt` (se instala en el paso 9.2). Mueve los controles de geometría, brillo, contraste y color; los cambios se ven al momento." },
+    { t: "cod", c: "Terminal de la Raspberry Pi", x: "ajustar-crt" },
+    { t: "lista", i: ["**(oscuros)** corrige el tinte de grises y sombras; **(blancos)**, el de las zonas claras.", "**Guardar** escribe en la [[EEPROM]] del ATmega y en los presets del botón de onda.", "Mientras está abierto, el botón de onda no responde."] },
+    { t: "p", x: "Valores del montaje de referencia (solo como punto de partida): posición vertical 68, horizontal 178; rojo, verde y azul en blancos 166, 147, 150; en oscuros 180, 177, 137. El resto está en `utilidades/ajustes_pi/calibracion_referencia.json`." },
+    { t: "aviso", n: "info", x: "La utilidad Java del proyecto original no funciona con este firmware: envía letras sueltas a 9600 baudios." }
+  ] },
+  { id: "10.2", t: "Alternativa: teclas por serie", b: [
+    { t: "p", x: "El ATmega también acepta teclas por serie (115200 baudios). Prueba cada tecla aquí para ver qué hace:" },
     { t: "w", w: "calib" },
-    { t: "aviso", n: "info", x: "Solo responde con la CRT **encendida**. Con la Pi en el riel conmutado, la tecla `o` también le corta la energía." }
-  ] },
-  { id: "10.2", t: "Conectar para calibrar", b: [
-    { t: "lista", i: ["**Desde la Pi** (si cableaste el UART): `screen /dev/ttyAMA0 115200`.", "**Con un adaptador USB-serie** (TTL, 5 V): TX/RX cruzados a J5 y GND a J3-6.", "**Con la utilidad Java** (`ImacG3DVDisplayProperties.jar`): panel gráfico con flechas por categoría."] },
-    { t: "img", s: MB.img("wiring_usb_2_serial_debugger.jpg"), a: "Adaptador USB a serie conectado a la J20", p: "Un adaptador USB-serie conectado a la J20 (proyecto original)." },
-    { t: "cod", l: "bash", x: "cd utilidades/ImacG3DVDisplayProperties/dist\njava -jar ImacG3DVDisplayProperties.jar" },
-    { t: "enlaces", i: [["Vídeo: ajuste de parámetros con la GUI en Java", "https://youtu.be/zrzcvThxDeY", ""]] }
-  ] },
-  { id: "10.3", t: "Hacer que el ajuste se conserve", b: [
-    { t: "aviso", n: "aviso", x: "Según el código del firmware, las teclas cambian la imagen pero **no escriben la EEPROM**: el ATmega guarda en EEPROM solo con un comando binario del protocolo (el que la utilidad Java no usa). Al apagar y encender, la CRT vuelve a los valores de arranque." },
-    { t: "num", i: ["Calibra la imagen con las teclas hasta que quede bien.", "Deja la CRT encendida, cierra la terminal serie y ejecuta en la Pi el bloque de abajo (usa el [[UART]] de la fase 7). Muestra los ajustes actuales y los guarda en la [[EEPROM]].", "Apaga y enciende la CRT: la imagen debe arrancar ya calibrada."] },
-    { t: "cod", c: "Terminal de la Raspberry Pi", x: "sudo apt install -y python3-serial\nsystemctl --user stop macberry-botones 2>/dev/null\npython3 - <<'EOF'\nimport serial\nwith serial.Serial(\"/dev/ttyAMA0\", 115200, timeout=1) as s:\n    def orden(c, n):\n        s.reset_input_buffer()\n        s.write(bytes([0x07, 0x01, c, 0, 0, 0, 0, 0, 0x0A]))\n        return s.read(n)\n    r = orden(0x02, 27)\n    print(\"Ajustes:\", r[3:23].hex(\" \"))\n    r = orden(0x06, 7)\n    print(\"GUARDADO\" if r[:2] == bytes([0x06, 0x01]) else \"SIN RESPUESTA\")\nEOF\nsystemctl --user start macberry-botones 2>/dev/null" },
-    { t: "aviso", n: "info", x: "No anotes los valores con la tecla `p`: imprime los valores iniciales del sketch, no los que estén en uso. El guardado lo deduje del código; compruébalo en tu equipo." }
+    { t: "aviso", n: "aviso", x: "Las teclas **no guardan** en la EEPROM. Para conservar el ajuste usa `ajustar-crt`." }
   ] },
   { id: "10.4", t: "Pruebas finales", b: [
-    { t: "chk", id: "final", tit: "Con la Pi conectada", i: [["fn1", "`vcgencmd get_throttled` devuelve 0x0 con CPU y USB bajo carga."], ["fn2", "Imagen estable a 1024×768 y 75 Hz."], ["fn3", "Audio en ambos parlantes, sin zumbido."], ["fn4", "Con UART: los ajustes se leen y se guardan (paso 10.3) y se conservan tras apagar la CRT."], ["fn5", "`sudo poweroff`: la CRT se apaga sola en unos 3 minutos."]] }
+    { t: "chk", id: "final", tit: "Con la Pi conectada", i: [["fn1", "`vcgencmd get_throttled` devuelve 0x0 con CPU y USB bajo carga."], ["fn2", "Imagen estable a 1024×768."], ["fn3", "Audio en ambos parlantes, sin zumbido."], ["fn4", "Con UART: los ajustes se leen y se guardan (paso 10.1) y se conservan tras apagar la CRT."], ["fn5", "`sudo poweroff`: la CRT se apaga sola en unos 3 minutos."]] }
   ] },
   { id: "10.5", t: "Cierra el iMac", b: [
     { t: "lista", i: ["Ordena los cables lejos del flyback y de la placa analógica; que no queden pellizcados.", "Comprueba que el **cable de la antena** no quede bajo ninguna placa.", "Coloca el bisel interior con suavidad.", "Cierra la carcasa siguiendo el manual de Apple en orden inverso."] },

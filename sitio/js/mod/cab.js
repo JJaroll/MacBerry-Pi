@@ -193,7 +193,7 @@ const PI_CARDS = [
     <div class="opt rec"><strong>F. Fuente oficial (la de esta guía)</strong><span>Por USB-C, con el cable entrando al iMac. No conectes nada a los pines 2 y 4. Apaga con <code>sudo poweroff</code> y luego desenchufa la fuente.</span></div>
     <p class="muted">Las alternativas están en la pestaña Energía.</p>`},
   {t:"Configuración del sistema", html:()=>
-    code("# Al final de la única línea de /boot/firmware/cmdline.txt\nvideo=HDMI-A-1:1024x768@75D") +
+    code("# Al final de la única línea de /boot/firmware/cmdline.txt\nvideo=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin") +
     code("# /boot/firmware/config.txt\ndtoverlay=vc4-kms-v3d\n# solo si usas el UART con la J20\ndtparam=uart0=on") +
     code("vcgencmd get_throttled       # esperado: throttled=0x0\nscreen /dev/ttyAMA0 115200   # luego presiona p") +
     `<p class="muted">Si la imagen no sincroniza, prueba <code>1024x768M@75D</code> (timings CVT) o baja a <code>800x600@95D</code>. Mantén la frecuencia horizontal cerca de 60 kHz.</p>`},

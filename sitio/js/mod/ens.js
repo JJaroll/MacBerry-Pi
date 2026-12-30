@@ -262,7 +262,7 @@ const CK=[
   'J1 de la Down Converter: +5V ≈ 5,0 V, +12V ≈ 12 V, +3,3V ≈ 3,3 V con el CRT encendido.',
   'El ventilador gira.']],
  ['Con la Raspberry Pi','video, carga y audio',[
-  'cmdline.txt con video=HDMI-A-1:1024x768@75D (la CRT no admite 60 Hz).',
+  'cmdline.txt con video=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin (la CRT no admite 60 Hz).',
   'La Pi arranca con su fuente oficial; el cable entra al iMac sin quedar tenso ni rozar el CRT.',
   'vcgencmd get_throttled = 0x0 (sin bajo voltaje).',
   'Imagen estable en el CRT; ajusta geometría si hace falta.',

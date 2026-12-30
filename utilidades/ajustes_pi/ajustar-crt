@@ -1,0 +1,5 @@
+#!/bin/bash
+# Ajuste de la CRT. Libera el puerto serie mientras está abierto.
+systemctl --user stop macberry-botones
+trap 'systemctl --user start macberry-botones' EXIT
+python3 $HOME/macberry/ajustar_crt.py

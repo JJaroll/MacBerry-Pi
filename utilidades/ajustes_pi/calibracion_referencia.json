@@ -1,0 +1,8 @@
+{
+  "nota": "Valores del iMac G3 slot-loading del autor. Cada CRT es distinta: úsalos solo como punto de partida.",
+  "brillo": 10, "contraste": 255,
+  "rojo_blancos": 166, "verde_blancos": 147, "azul_blancos": 150,
+  "rojo_oscuros": 180, "verde_oscuros": 177, "azul_oscuros": 137,
+  "posicion_horizontal": 178, "posicion_vertical": 68,
+  "alto": 240, "ancho": 25, "rotacion": 66, "paralelogramo": 198, "trapecio": 155, "cojin": 203
+}

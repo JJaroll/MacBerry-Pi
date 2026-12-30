@@ -36,7 +36,7 @@ Desde el reposo, despierta con una pulsación **corta** del botón frontal.
 
 ## Activar el reposo (suspensión a RAM)
 
-Es una función preliminar de Raspberry Pi OS Trixie de 64 bits:
+**No está activo en el montaje de referencia** (no existe `/sys/power/mem_sleep`); sin él, ▶ dos veces solo apaga la CRT. Es una función preliminar de Raspberry Pi OS Trixie de 64 bits:
 
 1. Graba con Raspberry Pi Imager la imagen de recuperación del bootloader en una microSD aparte y arranca una vez con ella.
 2. `sudo raspi-config` → Advanced Options → Beta access → activar.

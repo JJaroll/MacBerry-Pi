@@ -4,6 +4,8 @@
 
 Traducción de su LEEME: [`../docs/traducciones/ImacG3DVDisplayProperties_LEEME_es.txt`](../docs/traducciones/ImacG3DVDisplayProperties_LEEME_es.txt) y captura en `captura_utilidad_ajuste_LEEME_es.txt`.
 
+**ajustes_pi/**: deja la Pi como el montaje de referencia (video con audio, audio HDMI por defecto y `ajustar-crt`). Ver [`ajustes_pi/LEEME.md`](ajustes_pi/LEEME.md).
+
 **instalar_macberrypi/**: instala las herramientas, compila el firmware, graba el ATmega328P de la J20 con un Arduino Uno como programador y lo comprueba. Uso: `python3 instalar_macberrypi.py` (Python 3.8 o superior).
 
 **botones_io/**: programa de la Raspberry Pi para el botón 2 del panel IO (presets y ajuste de la CRT). Ver [`botones_io/LEEME.md`](botones_io/LEEME.md).

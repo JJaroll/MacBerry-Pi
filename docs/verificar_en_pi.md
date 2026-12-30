@@ -85,7 +85,7 @@ for c in /sys/class/drm/card*-HDMI-A-*; do echo "$c: $(cat $c/status)"; head -n3
 | Comprobación | Esperado | Si falta |
 |---|---|---|
 | Controlador | `dtoverlay=vc4-kms-v3d` | añádelo a `config.txt` |
-| Modo forzado | `video=HDMI-A-1:1024x768@75D` en `cmdline.txt` | añádelo **al final de la única línea**, separado por un espacio |
+| Modo forzado | `video=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin` en `cmdline.txt` (instalador: `utilidades/ajustes_pi/instalar.sh`) | añádelo **al final de la única línea**, separado por un espacio |
 | Sin sincronía | — | prueba `1024x768M@75D` y luego `800x600@95D` |
 
 Verifica que `cmdline.txt` siga teniendo una sola línea (`wc -l` debe dar 0 o 1).

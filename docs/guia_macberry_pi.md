@@ -235,7 +235,7 @@ Para crear un sistema autónomo dentro de la carcasa del iMac, la **Raspberry Pi
 ### 8.2. Configuración de Resolución y Vídeo
 En Raspberry Pi 5 las directivas HDMI clásicas se ignoran: el modo se fuerza al final de la única línea de `/boot/firmware/cmdline.txt`.
 ```
-video=HDMI-A-1:1024x768@75D
+video=HDMI-A-1:1024x768@72 drm.edid_firmware=HDMI-A-1:edid/imac_g3_audio.bin
 ```
 Y en `/boot/firmware/config.txt`:
 ```ini
@@ -281,13 +281,8 @@ Puedes abrir un emulador de terminal serie (como PuTTY, Minicom o el monitor ser
 | `t` / `y` | Rotación de imagen (Antihorario / Horario) | `u` / `i` | Efecto cojín / Pincushion (Expandir / Contraer) |
 | `p` | Imprimir los valores iniciales del sketch (no los actuales) | `o` | Apagar circuitería CRT |
 
-### 10.2. Panel de Control Gráfico en Java (`ImacG3DVDisplayProperties`)
-El repositorio incluye una aplicación gráfica desarrollada en Java Swing en [`utilidades/ImacG3DVDisplayProperties/`](../utilidades). Permite calibrar la pantalla de forma visual mediante botones interactivos:
-
-```bash
-cd utilidades/ImacG3DVDisplayProperties/dist
-java -jar "ImacG3DVDisplayProperties.jar"
-```
+### 10.2. Ajuste gráfico (`ajustar-crt`)
+Con la CRT encendida, ejecuta `ajustar-crt` en el escritorio de la Pi ([`utilidades/ajustes_pi`](../utilidades/ajustes_pi/LEEME.md)). La utilidad Java `ImacG3DVDisplayProperties` es del firmware original y **no funciona** con el de este repositorio.
 
 ---
 
