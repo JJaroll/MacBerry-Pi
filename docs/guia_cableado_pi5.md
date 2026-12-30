@@ -18,7 +18,7 @@
 5. [Raspberry Pi 5](#5-raspberry-pi-5)
 6. [Otras formas de alimentar la Pi 5](#6-otras-formas-de-alimentar-la-pi-5)
 7. [Audio y micrófono](#7-audio-y-micrófono)
-8. [Botones de la placa IO](#8-botones-de-la-placa-io-diseño-propuesto)
+8. [Botones de la placa IO](#8-botones-de-la-placa-io)
 9. [Programar el ATmega](#9-programar-el-atmega)
 10. [Pruebas antes de cerrar el chasis](#10-pruebas-antes-de-cerrar-el-chasis)
 
@@ -812,11 +812,11 @@ arecord -l
 arecord -D plughw:N,0 -f S16_LE -r 44100 -c 1 -d 10 prueba.wav   # N = número de la tarjeta
 ```
 
-## 8. Botones de la placa IO (diseño propuesto)
+## 8. Botones de la placa IO
 
 Para identificar los hilos del conector con multímetro, usa el [paso 7.7 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/7). En el montaje de referencia: ▶ Gris 1 → J5-4, botón de onda Gris 2 → Pi pin 11, común Gris 3 → Pi pin 9; el azul queda libre.
 
-> ⚠️ **Sin probar en hardware.** ▶ necesita el [firmware del repositorio](../firmware). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io), probado solo con un ATmega simulado.
+> ✅ **Probado en el montaje de referencia.** ▶ necesita el [firmware del repositorio](../firmware). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io).
 
 La placa pequeña de botones del panel IO se conecta por P3 (4 pines; el orden no está documentado, mídelo con continuidad antes de soldar).
 

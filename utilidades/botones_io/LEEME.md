@@ -1,6 +1,6 @@
 # Botones: programas de la Pi
 
-El ATmega necesita el firmware actualizado de `firmware/imacG3IvadInit`. **Probado solo con simulaciones, no en hardware.**
+El ATmega necesita el firmware actualizado de `firmware/imacG3IvadInit`. **Probado en el montaje de referencia** (Pi 5, placa J20 y panel IO).
 
 ```bash
 sudo apt install -y git

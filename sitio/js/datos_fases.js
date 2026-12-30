@@ -34,9 +34,9 @@ MB.FASES = [
   { id: "0.5", t: "Estado del proyecto (lo que está probado y lo que no)", b: [
     { t: "tabla", c: ["Elemento", "Estado"], f: [
       ["Placas J20, J22 y Down Converter del proyecto original", "Diseñadas y probadas por su autor (qbancoffee); hay vídeos de montajes funcionando."],
-      ["Versión en español de las 3 placas (este repositorio)", "DRC de KiCad sin errores y Gerber generado. Todavía **no fabricadas ni probadas** por JJaroll."],
-      ["Pines y cableado con la Pi 5", "Verificados contra los archivos KiCad y las netlists. Pendientes de prueba física completa."],
-      ["Montaje de referencia (JJaroll, Pi 5)", "Funcionan: video en la CRT, audio por HDMI y amplificador, sonido de arranque y apagado de la CRT sin VSYNC. Micrófono del iMac: se escucha, con ruido. Sin probar: audífonos frontales."],
+      ["Versión en español de las 3 placas (este repositorio)", "DRC de KiCad sin errores y Gerber generado. **Fabricadas, soldadas y montadas en un iMac por JJaroll: funcionan.**"],
+      ["Pines y cableado con la Pi 5", "Verificados contra los archivos KiCad y las netlists, y probados en el montaje de referencia."],
+      ["Montaje de referencia (JJaroll, Pi 5)", "Funcionan: las placas, el botón frontal, los botones del panel IO, video en la CRT, audio por HDMI y amplificador, sonido de arranque y apagado de la CRT sin VSYNC. Micrófono del iMac: se escucha, con ruido. Sin probar: audífonos frontales."],
       ["PCB master v5", "DRC con 0 violaciones, pistas comprobadas pad a pad. **Sin fabricar ni verificar en hardware.**"],
       ["Bisel interior imprimible", "Diseño de Anthony Bernaert (versión beta). Licencia CC BY-NC 4.0."]
     ] },
@@ -293,7 +293,7 @@ MB.FASES = [
     { t: "chk", id: "antes", tit: "Antes de enchufar el iMac", i: [["an1", "ATmega programado con imacG3IvadInit (buffers a 128) y bien orientado en su zócalo."], ["an2", "Headers J2 de la J20 y J1 de la J22 soldados por la cara inferior y enchufados."], ["an3", "JP3 soldado en la J20 (apagado automático por VSYNC). En la J22, JP3 sin soldar."], ["an4", "Tornillos de montaje de las tres placas con continuidad a GND del chasis."], ["an5", "Sin corto entre +5 V y GND en la bornera J1 de la placa DC."], ["an6", "Salidas del amplificador cableadas sin unir ningún «−» a GND."], ["an7", "La Pi **no** está conectada todavía a los rieles."]] }
   ] },
   { id: "7.7", t: "Opcional: botones del panel IO", b: [
-    { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. ▶ necesita el firmware del repositorio; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
+    { t: "aviso", n: "aviso", x: "**Probado en el montaje de referencia.** ▶ necesita el firmware del repositorio; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
     { t: "h", x: "Identifica los cables de tu placa de botones" },
     { t: "w", w: "mod", m: "iob", v: "all" },
     { t: "h", x: "Cableado y modo de ajuste" },
