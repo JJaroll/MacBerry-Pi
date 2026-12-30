@@ -17,7 +17,7 @@
 4. [Jumpers de soldadura](#4-jumpers-de-soldadura)
 5. [Raspberry Pi 5](#5-raspberry-pi-5)
 6. [Otras formas de alimentar la Pi 5](#6-otras-formas-de-alimentar-la-pi-5)
-7. [Audio con tarjeta USB y micrófono](#7-audio-con-tarjeta-usb-y-micrófono)
+7. [Audio y micrófono](#7-audio-y-micrófono)
 8. [Botones de la placa IO](#8-botones-de-la-placa-io-diseño-propuesto)
 9. [Programar el ATmega](#9-programar-el-atmega)
 10. [Pruebas antes de cerrar el chasis](#10-pruebas-antes-de-cerrar-el-chasis)
@@ -187,7 +187,7 @@
 |---|---|---|
 | micro-HDMI 0 | HDMI in | video + audio digital |
 
-- Modo 1024×768 a 75 Hz. La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95, 640×480@117), todos cerca de 60 kHz horizontal; 1024×768 a 60 Hz queda fuera.
+- Modo 1024×768 a 72 Hz (75 Hz sin audio). El EDID original de la CRT declara 1024×768@75, 800×600@95 y 640×480@117 (con el EDID con audio de utilidades/ajustes_pi se usa 72 Hz), todos cerca de 60 kHz horizontal; 1024×768 a 60 Hz queda fuera.
 
 #### Alimentación del adaptador (opcional) *(opcional)*
 
@@ -470,7 +470,7 @@ Usa `ajustar-crt` ([`utilidades/ajustes_pi`](../utilidades/ajustes_pi/LEEME.md))
 | 9 | − derecho | amp. R− |
 | 10 | + derecho | amp. R+ |
 
-**J4, audífonos frontales** — Salidas hacia los jacks del chasis.
+**J4, audífonos frontales** — Van a los jacks del chasis. La J22 es pasiva: no suenan sin una señal conectada aquí.
 
 | Pin | Señal |
 |---|---|
@@ -769,21 +769,21 @@ El cargador oficial va a la pared, sin depender del 24VAC del iMac. La Pi queda 
 
 El apagado automático de la CRT por falta de VSYNC sigue funcionando igual — de hecho aquí es más relevante, porque ya no hay corte de energía que "fuerce" el apagado.
 
-## 7. Audio con tarjeta USB y micrófono
+## 7. Audio y micrófono
 
 Es la variante del [ensamblaje interactivo](https://jjaroll.github.io/MacBerry-Pi/#/fase/4). Cambia respecto de la sección 1:
 
 | Tema | Cambio |
 |---|---|
 | Amplificador | Se alimenta desde la Pi: pin 4 (+5 V) y pin 6 (GND). |
-| Audio | Tarjeta de audio USB → PAM8403 (punta = L, anillo = R, manga = GND) → J22 J2-7 a J2-10. |
-| Micrófono | Jack J3 de la J22 → entrada de micrófono de la tarjeta, con cable de 3,5 mm macho–macho. |
+| Audio | Jack del adaptador HDMI→VGA → PAM8403 (punta = L, anillo = R, manga = GND) → J22 J2-7 a J2-10. |
+| Micrófono | Jack J3 de la J22 → entrada de micrófono de una tarjeta USB, con cable de 3,5 mm macho–macho. |
 
-La alternativa para los parlantes es el jack del adaptador HDMI→VGA (o un extractor de audio HDMI); ninguno de los dos tiene entrada de micrófono.
+Para los parlantes también sirve la tarjeta USB o un extractor de audio HDMI. La entrada de micrófono solo la tiene la tarjeta USB.
 
 ```bash
 wpctl status                          # busca el ID de la tarjeta USB
-wpctl set-default <ID-salida-USB>
+wpctl set-default <ID-salida-HDMI>
 wpctl set-default <ID-entrada-USB>
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 40%
 speaker-test -c 2 -t wav -l 1
@@ -791,7 +791,30 @@ arecord -l                            # número de la tarjeta de captura
 arecord -D plughw:1,0 -f cd -d 5 prueba.wav && aplay prueba.wav
 ```
 
+### Audífonos frontales
+
+Los jacks no suenan solos: la J22 es pasiva y la señal la daba la placa lógica. Para usarlos, lleva a J4 una salida de audífonos (por ejemplo, de una tarjeta USB). **No probado en hardware.**
+
+| Señal | Jack H1 | Jack H2 |
+|---|---|---|
+| Izquierdo | J4-6 | J4-2 |
+| Derecho | J4-5 | J4-1 |
+| Tierra | J22 J2-6 | J22 J2-6 |
+
+Los dos jacks quedan en paralelo. Con dos audífonos baja el volumen; una resistencia de 33 Ω en serie por canal ayuda.
+
+### Micrófono original del iMac
+
+En el montaje de referencia (tarjeta C-Media «USB PnP Sound Device») se escucha y se entiende, pero bajo y con ruido. Con el perfil por defecto PipeWire no muestra la entrada; la tarjeta ofrece el perfil «Pro Audio», que sí la declara (sin probar). La grabación directa funciona:
+
+```bash
+arecord -l
+arecord -D plughw:N,0 -f S16_LE -r 44100 -c 1 -d 10 prueba.wav   # N = número de la tarjeta
+```
+
 ## 8. Botones de la placa IO (diseño propuesto)
+
+Para identificar los hilos del conector con multímetro, usa el [paso 7.7 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/7). En el montaje de referencia: ▶ Gris 1 → J5-4, botón de onda Gris 2 → Pi pin 11, común Gris 3 → Pi pin 9; el azul queda libre.
 
 > ⚠️ **Sin probar en hardware.** ▶ necesita el [firmware del repositorio](../firmware). El botón 2 usa el programa de [`utilidades/botones_io`](../utilidades/botones_io), probado solo con un ATmega simulado.
 
@@ -822,7 +845,7 @@ Gestos:
 - El botón frontal va al header J2 de la Pi con el diodo D2 (ver opción F). Corta: enciende o despierta; 2 s: apaga todo.
 - El LED verde lo alimenta el relé de la CRT, así que no sirve como indicador del modo ajuste.
 - La EEPROM guarda un solo perfil: los presets viven en la Pi.
-- Las teclas no guardan nada: para conservar la calibración envía el comando 0x06 con la CRT encendida ([paso 10.3 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/10/10.3)).
+- Las teclas no guardan nada: para conservar la calibración envía el comando 0x06 con la CRT encendida ([paso 10.1 de la guía](https://jjaroll.github.io/MacBerry-Pi/#/fase/10/10.3)).
 - Instalación del programa: [`utilidades/botones_io/LEEME.md`](../utilidades/botones_io/LEEME.md).
 
 ## 9. Programar el ATmega

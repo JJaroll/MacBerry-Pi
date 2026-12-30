@@ -36,6 +36,7 @@ MB.FASES = [
       ["Placas J20, J22 y Down Converter del proyecto original", "Diseñadas y probadas por su autor (qbancoffee); hay vídeos de montajes funcionando."],
       ["Versión en español de las 3 placas (este repositorio)", "DRC de KiCad sin errores y Gerber generado. Todavía **no fabricadas ni probadas** por JJaroll."],
       ["Pines y cableado con la Pi 5", "Verificados contra los archivos KiCad y las netlists. Pendientes de prueba física completa."],
+      ["Montaje de referencia (JJaroll, Pi 5)", "Funcionan: video en la CRT, audio por HDMI y amplificador, sonido de arranque y apagado de la CRT sin VSYNC. Micrófono del iMac: se escucha, con ruido. Sin probar: audífonos frontales."],
       ["PCB master v5", "DRC con 0 violaciones, pistas comprobadas pad a pad. **Sin fabricar ni verificar en hardware.**"],
       ["Bisel interior imprimible", "Diseño de Anthony Bernaert (versión beta). Licencia CC BY-NC 4.0."]
     ] },
@@ -284,6 +285,8 @@ MB.FASES = [
   ] },
   { id: "7.5", t: "Audio", b: [
     { t: "lista", i: ["El adaptador entrega audio por su jack (o por un extractor HDMI).", "El **PAM8403** amplifica y sus salidas van a los parlantes originales por la J22.", "Las salidas del PAM8403 son BTL: **ningún «−» va a GND**.", "Si escuchas zumbido, une el GND de entrada y el del amplificador en un solo punto."] },
+    { t: "aviso", n: "aviso", x: "**Los jacks de audífonos frontales no suenan solos.** La J22 es pasiva: solo lleva sus cables hasta el conector J4, y la señal la daba la placa lógica. Si los quieres usar, conecta a J4 una salida de audífonos (por ejemplo, de una tarjeta USB): izquierdo y derecho a J4-6 y J4-5 (jack H1), en paralelo a J4-2 y J4-1 (jack H2), y la tierra a J22 J2-6. Con dos audífonos a la vez baja el volumen; 33 Ω en serie en cada canal ayudan. **No probado en hardware.**" },
+    { t: "aviso", n: "info", x: "**Micrófono original del iMac:** llega al jack J3 de la J22. Conéctalo con un cable de 3,5 mm a la entrada de micrófono de una tarjeta USB. En el montaje de referencia (tarjeta C-Media «USB PnP Sound Device») se escucha y se entiende, pero **bajo y con ruido**, y el escritorio no lo muestra con el perfil por defecto: prueba el perfil «Pro Audio» (sin probar). Para grabar directo: `arecord -l` y `arecord -D plughw:N,0 -f S16_LE -r 44100 -c 1 -d 10 prueba.wav`." },
     { t: "w", w: "mod", m: "ens", v: "audio" }
   ] },
   { id: "7.6", t: "Revisión antes de energizar", b: [
@@ -291,6 +294,9 @@ MB.FASES = [
   ] },
   { id: "7.7", t: "Opcional: botones del panel IO", b: [
     { t: "aviso", n: "aviso", x: "Es un diseño propuesto: **no está probado en hardware**. ▶ necesita el firmware del repositorio; el botón 2 usa un programa en la Pi. Mide el conector P3 con el multímetro antes de soldar." },
+    { t: "h", x: "Identifica los cables de tu placa de botones" },
+    { t: "w", w: "mod", m: "iob", v: "all" },
+    { t: "h", x: "Cableado y modo de ajuste" },
     { t: "w", w: "mod", m: "bot", v: "all" },
     { t: "h", x: "Instalar el programa en la Pi" },
     { t: "p", x: "Hazlo en la Raspberry Pi, con los botones y el enlace serie ya cableados. ▶ va a J5-4 (COM a J3-6); el botón frontal lleva su diodo D2 (paso 9.7). Si tu Pi aún no tiene sistema, completa antes la fase 9." },
@@ -327,7 +333,7 @@ MB.FASES = [
     { t: "p", x: "Con la Pi 5 el modo se fija en `cmdline.txt` (las directivas `hdmi_*` antiguas se ignoran con [[KMS]]). El generador crea los textos a tu medida:" },
     { t: "w", w: "pi5cfg" },
     { t: "aviso", n: "aviso", x: "`cmdline.txt` es **una sola línea**: añade el texto al final de esa línea, con un espacio delante, sin saltos de línea." },
-    { t: "aviso", n: "info", x: "La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95 y 640×480@117), todos con ~60 kHz de frecuencia horizontal. 1024×768 a 60 Hz **no** funciona." },
+    { t: "aviso", n: "info", x: "El EDID original de la CRT declara 1024×768@75, 800×600@95 y 640×480@117; con el EDID con audio se usa 1024×768@72, todos con ~60 kHz de frecuencia horizontal. 1024×768 a 60 Hz **no** funciona." },
     { t: "h", x: "Instalación automática (adaptador con salida de audio)" },
     { t: "p", x: "Copia el EDID con audio, fija el modo a 72 Hz, deja el audio en HDMI en cada arranque e instala `ajustar-crt`." },
     { t: "cod", c: "Terminal de la Raspberry Pi", x: "git clone --depth 1 https://github.com/JJaroll/MacBerry-Pi.git\nbash MacBerry-Pi/utilidades/ajustes_pi/instalar.sh\nsudo reboot" }
@@ -386,10 +392,10 @@ MB.FASES = [
     { t: "w", w: "calib" },
     { t: "aviso", n: "aviso", x: "Las teclas **no guardan** en la EEPROM. Para conservar el ajuste usa `ajustar-crt`." }
   ] },
-  { id: "10.4", t: "Pruebas finales", b: [
+  { id: "10.3", t: "Pruebas finales", b: [
     { t: "chk", id: "final", tit: "Con la Pi conectada", i: [["fn1", "`vcgencmd get_throttled` devuelve 0x0 con CPU y USB bajo carga."], ["fn2", "Imagen estable a 1024×768."], ["fn3", "Audio en ambos parlantes, sin zumbido."], ["fn4", "Con UART: los ajustes se leen y se guardan (paso 10.1) y se conservan tras apagar la CRT."], ["fn5", "`sudo poweroff`: la CRT se apaga sola en unos 3 minutos."]] }
   ] },
-  { id: "10.5", t: "Cierra el iMac", b: [
+  { id: "10.4", t: "Cierra el iMac", b: [
     { t: "lista", i: ["Ordena los cables lejos del flyback y de la placa analógica; que no queden pellizcados.", "Comprueba que el **cable de la antena** no quede bajo ninguna placa.", "Coloca el bisel interior con suavidad.", "Cierra la carcasa siguiendo el manual de Apple en orden inverso."] },
     { t: "aviso", n: "peligro", x: "No cierres con la CRT encendida ni con herramientas dentro." }
   ] }

@@ -28,7 +28,7 @@ Y pide: **«Lee docs/verificar_en_pi.md y ejecútalo completo»**.
 8. No conectes, muevas ni pruebes cables por tu cuenta: lo físico lo hace el usuario. Pídele **una comprobación a la vez** y espera su respuesta.
 9. No escribas en la EEPROM del ATmega ni cambies ajustes de la CRT durante el diagnóstico.
 10. Si existe la skill Graphify, úsala según las reglas del usuario; `graphify-out/` ya está en `.gitignore`.
-11. Si un dato de este documento no coincide con lo que ves en el equipo, dilo; no lo fuerces. **Nada de este diseño está probado en hardware.**
+11. Si un dato de este documento no coincide con lo que ves en el equipo, dilo; no lo fuerces. **No todo está probado en hardware** (ver el paso 0.5 de la guía).
 
 ### Registro de avance
 

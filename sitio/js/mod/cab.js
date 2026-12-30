@@ -86,7 +86,7 @@ const CONNS = [
   {id:"c-hdmi", cat:"video", a:"pi", b:"adp", pts:[[950,280],[925,280],[925,108],[870,108]], title:"HDMI de la Pi al adaptador",
    from:"Raspberry Pi 5, micro-HDMI 0", to:"Adaptador, entrada HDMI",
    rows:[["micro-HDMI 0","HDMI in","video + audio digital"]],
-   cable:"micro-HDMI a HDMI corto o adaptador rígido", notes:["Modo 1024×768 a 75 Hz. La CRT solo acepta los modos de su EDID (1024×768@75, 800×600@95, 640×480@117), todos cerca de 60 kHz horizontal; 1024×768 a 60 Hz queda fuera."]},
+   cable:"micro-HDMI a HDMI corto o adaptador rígido", notes:["Modo 1024×768 a 72 Hz (75 Hz sin audio). El EDID original de la CRT declara 1024×768@75, 800×600@95 y 640×480@117 (con el EDID con audio de utilidades/ajustes_pi se usa 72 Hz), todos cerca de 60 kHz horizontal; 1024×768 a 60 Hz queda fuera."]},
   {id:"c-aud", cat:"audio", a:"adp", b:"amp", pts:[[775,180],[775,330]], title:"Audio analógico al amplificador",
    from:"Adaptador, jack 3.5 mm", to:"PAM8403, entradas L, R y GND",
    rows:[["Punta","L in",""],["Anillo","R in",""],["Manga","GND",""]],
@@ -149,7 +149,7 @@ const PINS = {
     {t:"Relé LCC110 y jumpers", s:"Relé de estado sólido 1 Form C, confirmado en el esquemático Rev 3.", h:["Ref.","Función","Nota"], rows:[["U2-2 / 3","LED del relé","D7 y R4 220 Ω a GND"],["U2-5 (NO)","5 V trickle","se une al común con D7 en alto"],["U2-6 / 7 (común)","PFW, LPIACT, J1-6","chasis J20-10 y 12"],["U2-8 (NC)","GND","mantiene la CRT apagada en reposo"],["JP1 / JP2","VGA 12 / 15 ↔ A4 / A5","EDID"],["JP3","V-SYNC ↔ D10","suéldalo"],["J2 2×10","header al arnés","cara inferior"]]}]},
   "b-j22":{name:"Placa J22", cards:[
     {t:"J2, bornera de 10", s:"Orden de la serigrafía, de izquierda a derecha.", h:["Borne","Señal","Conecta con"], rows:[["1","+AC","DC J2-4"],["2","−AC","DC J2-3"],["3","LED verde (220 Ω)","J20 J1-6"],["4","Botón","J20 J1-1"],["5","LED ámbar (220 Ω)","libre o Pi pin 16"],["6","GND","libre"],["7","− izquierdo","amp. L−"],["8","+ izquierdo","amp. L+"],["9","− derecho","amp. R−"],["10","+ derecho","amp. R+"]]},
-    {t:"J4, audífonos frontales", s:"Salidas hacia los jacks del chasis.", h:["Pin","Señal",""], rows:[["1","H2 derecho",""],["2","H2 izquierdo",""],["3","H2 sense",""],["4","H1 sense",""],["5","H1 derecho",""],["6","H1 izquierdo",""]]},
+    {t:"J4, audífonos frontales", s:"Van a los jacks del chasis. La placa es pasiva: para que suenen hay que traer aquí una salida de audífonos (tierra: J2-6).", h:["Pin","Señal",""], rows:[["1","H2 derecho",""],["2","H2 izquierdo",""],["3","H2 sense",""],["4","H1 sense",""],["5","H1 derecho",""],["6","H1 izquierdo",""]]},
     {t:"Micrófono, J3 y jumpers", s:"Según la nota del esquemático Rev 2. Solo si usarás el micrófono del chasis con una tarjeta de sonido USB. Los pads están en la cara inferior.", h:["Modo o ref.","Qué soldar o qué hace",""], rows:[["Con circuito (electret)","JP1 y JP2 pads 1–2",""],["Directo al equipo","JP2 pads 2–3, JP1 abierto",""],["JP3","solo para probar 5 V: no lo sueldes",""],["J3 punta","señal del micrófono",""],["J3 anillo","polarización (R3 2.2 kΩ, C1 1 µF)",""],["J3 manga","GND",""],["J1 2×13","header al arnés, cara inferior",""]]}]},
   "b-dc":{name:"Placa DC", cards:[
     {t:"J1, bornera de 10", s:"Rieles de salida.", h:["Borne","Riel","Uso propuesto"], rows:[["1","GND","libre"],["2","GND","libre"],["3, 4","+12 V","libre"],["5","+5 V","libre"],["6","+5 V","libre"],["7, 8","+3.3 V","libre"],["9","+8 V standby, +12 V encendido","libre"],["10","+15 V standby, +24 V encendido","opción B de alimentación"]]},
@@ -174,7 +174,7 @@ const JUMP_CARDS = [
   {t:"Placa J22 — circuito del micrófono", badge:"Solo si usarás el micrófono",
    html:()=>`<p>El micrófono del chasis es un electret: necesita un voltaje de polarización para funcionar, que normalmente entrega la propia entrada de micrófono del equipo. JP1 y JP2 configuran cómo llega esa polarización; JP3 es solo para pruebas.</p>
     ${table(["Modo","Qué soldar","Cuándo usarlo"],[
-      ["Con circuito (recomendado)","JP1 completo, y en JP2 los pads 1–2","interfaz USB o tarjeta de sonido con entrada de micrófono estándar"],
+      ["Con circuito","JP1 completo, y en JP2 los pads 1–2","interfaz USB o tarjeta de sonido con entrada de micrófono estándar"],
       ["Directo al equipo","Solo JP2, pads 2–3 (deja JP1 abierto)","si tu interfaz ya polariza el micrófono por su cuenta"],
       ["JP3","no soldar","solo sirve para medir 5 V del circuito durante pruebas"]
     ])}

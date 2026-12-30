@@ -17,7 +17,12 @@ sudo reboot
 | J22 J2-4 (botón frontal) | J20 J1-1 | directo (sin D1) |
 | J22 J2-4 (botón frontal) | Pi J2, señal | diodo Schottky D2, barra hacia el botón |
 | ▶ (panel IO) | J20 J5-4 (PB0) y J3-6 (GND) | ya no va a J1-1 |
-| J20 J5-5 (TX) | Pi pin 10 | con divisor; necesario para el reposo |
+| J20 J5-5 (TX) | Pi pin 10 | con divisor; lo usan el botón 2 y el reposo |
+| Pi pin 8 | J20 J5-3 (RX) | órdenes al ATmega |
+| Pi pin 14 | J20 J3-6 (GND) | tierra común |
+| Botón 2, onda (panel IO) | Pi pin 11 (GPIO17) | común de los botones a pin 9 (GND) |
+
+Para identificar los hilos del conector del panel, mira el paso 7.7 de la guía.
 
 ## Qué hace cada botón
 
