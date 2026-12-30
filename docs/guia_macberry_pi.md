@@ -179,6 +179,16 @@ Para una instalación limpia, profesional y libre de errores de cableado, se dis
 
 ---
 
+### Placas soldadas del montaje de referencia
+
+| J20 | J22 | Down Converter |
+|---|---|---|
+| ![J20 soldada](../sitio/img/fotos/j20-soldada.jpg) | ![J22 soldada](../sitio/img/fotos/j22-soldada.jpg) | ![Down Converter soldada](../sitio/img/fotos/down-converter-soldada.jpg) |
+
+Fotos: JJaroll.
+
+---
+
 ## 7. Programación del Microcontrolador ATmega328-PU
 
 El microcontrolador de la placa J20 realiza dos tareas fundamentales:

@@ -140,7 +140,7 @@
       return `<a class="glass-card tile ${pc === 1 && v ? "done" : ""}" href="#/fase/${f.id}" ${v ? "" : 'style="opacity:.55"'}><span class="n">${pc === 1 && v ? ico("check") : f.id}</span><h3>${esc(f.t)}</h3><p>${esc(f.r)}${v ? "" : " (omitida según tu plan)"}</p><div class="bar"><i style="width:${Math.round(pc * 100)}%"></i></div></a>`;
     }).join("")}</div></section>
     <section class="section"><h2>Herramientas</h2><div class="grid g3">${TOOLS.map(x => `<a class="glass-card tile" href="#/t/${x.id}"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p></a>`).join("")}</div></section>
-    <section class="section"><h2>Estado del proyecto</h2>${aviso("aviso", "Las placas J20, J22 y Down Converter son del proyecto original (qbancoffee) y están probadas por su autor. Esta versión en español tiene el DRC limpio y los Gerber listos, pero **todavía no se ha fabricado ni probado**. El **PCB master** tiene DRC con 0 violaciones, pero **no está fabricado ni verificado en hardware**. Si construyes algo, tu experiencia ayuda: abre un *issue* en el repositorio.")}</section>`;
+    <section class="section"><h2>Estado del proyecto</h2>${aviso("aviso", "Las placas J20, J22 y Down Converter son del proyecto original (qbancoffee) y están probadas por su autor. Las tres placas en español **están fabricadas, montadas en un iMac y funcionando** (JJaroll). El **PCB master** tiene DRC con 0 violaciones, pero **no está fabricado ni verificado en hardware**. Si construyes algo, tu experiencia ayuda: abre un *issue* en el repositorio.")}</section>`;
   }
 
   function stepCard(f, p) {

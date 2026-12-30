@@ -19,6 +19,20 @@ Este repositorio reúne **la documentación en español**, las **tres placas del
 
 > ⚠️ **Riesgo:** el CRT retiene carga aunque esté desenchufado, el bisel interior es muy frágil y la estática daña la electrónica. Hazlo bajo tu propia responsabilidad.
 
+## Montaje de referencia
+
+![El iMac G3 funcionando con la Raspberry Pi 5](sitio/img/fotos/macberry-funcionando.jpg)
+
+Las tres placas en español fabricadas, soldadas y montadas:
+
+![Las tres placas fabricadas](sitio/img/fotos/pcbs-fabricadas.jpg)
+
+| Placas en el chasis | Cableado con la Pi 5 |
+|---|---|
+| ![Placas atornilladas en el chasis](sitio/img/fotos/placas-montadas.jpg) | ![Cableado completo](sitio/img/fotos/montaje-cableado-pi.jpg) |
+
+Fotos: JJaroll.
+
 ## Por dónde empezar
 
 **Recomendado:** abre la [**guía interactiva paso a paso**](https://jjaroll.github.io/MacBerry-Pi/) (plan personalizado, cables, jumpers, calibración, diagnóstico y descargas). Los archivos viven en `index.html` y `sitio/`.

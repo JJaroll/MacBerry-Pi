@@ -12,8 +12,9 @@ MB.FASES = [
     { t: "p", x: "El truco es que la placa de video del tubo ([[IVAD]]) solo funciona si cree que sigue conectada a la placa lógica de Apple. Tres placas adaptadoras hacen ese trabajo:" },
     { t: "lista", i: ["**Placa J20** · el cerebro: un ATmega inicializa el IVAD por I²C, lee el botón, enciende la CRT con un relé y recibe el VGA.", "**Placa J22** · panel frontal: botón, LEDs, parlantes, audífonos, micrófono y los 24 VAC.", "**Placa Down Converter** · breakout de la fuente original (PAV): entrega +3,3, +5 y +12 V en borneras."] },
     { t: "img", s: MB.img("imac_g3_adapter_boards.png"), a: "Renderizado de las tres placas adaptadoras", p: "Las tres placas adaptadoras (renderizado KiCad del proyecto original)." },
-    { t: "aviso", n: "info", x: "Las fotos de montajes reales que verás en esta guía son del **proyecto original** (qbancoffee / Rocky Hill). Las placas de este repositorio son las mismas, con serigrafía en español." },
-    { t: "p", x: "Este proyecto es para iMac G3 **slot loading** (350–700 MHz). No se ha comprobado con otros modelos." }
+    { t: "aviso", n: "info", x: "Las fotos firmadas **JJaroll** son del montaje de referencia de este repositorio; las demás fotos de montajes son del **proyecto original** (qbancoffee / Rocky Hill)." },
+    { t: "p", x: "Este proyecto es para iMac G3 **slot loading** (350–700 MHz). No se ha comprobado con otros modelos." },
+    { t: "img", s: "sitio/img/fotos/macberry-funcionando.jpg", a: "El montaje de referencia funcionando: Raspberry Pi 5 en la CRT original.", p: "El montaje de referencia funcionando: Raspberry Pi 5 en la CRT original. Foto: JJaroll." }
   ] },
   { id: "0.2", t: "Seguridad: léelo antes de tocar nada", b: [
     { t: "aviso", n: "peligro", x: "**Alto voltaje.** El tubo CRT y la placa analógica pueden guardar hasta unos 25 000 V en el ánodo y en los condensadores, **incluso con el iMac desenchufado durante días**. Descarga siempre el tubo con una sonda a tierra antes de meter las manos. Si no sabes hacerlo con seguridad, busca a un técnico." },
@@ -111,7 +112,8 @@ MB.FASES = [
     { t: "aviso", n: "consejo", x: "Pide zócalos para el ATmega y el relé LCC110: te permiten sacar el chip para programarlo (método 1 de la fase 5) y reemplazarlo sin soldar." }
   ] },
   { id: "2.5", t: "Mientras esperas", b: [
-    { t: "lista", i: ["Imprime el bisel interior (fase 3).", "Programa el ATmega en un Arduino Uno (fase 5, método 1).", "Prepara la microSD de la Pi (fase 9).", "Prueba la CRT sin placas (paso 1.6) y practica la descarga con calma."] }
+    { t: "lista", i: ["Imprime el bisel interior (fase 3).", "Programa el ATmega en un Arduino Uno (fase 5, método 1).", "Prepara la microSD de la Pi (fase 9).", "Prueba la CRT sin placas (paso 1.6) y practica la descarga con calma."] },
+    { t: "img", s: "sitio/img/fotos/pcbs-fabricadas.jpg", a: "Las tres placas en español recién fabricadas: J20, J22 y Down Converter.", p: "Las tres placas en español recién fabricadas: J20, J22 y Down Converter. Foto: JJaroll." }
   ] }
 ] },
 
@@ -149,20 +151,23 @@ MB.FASES = [
     { t: "img", s: MB.img("J20_board_installed.jpg"), a: "Placa J20 instalada en el chasis", p: "Una placa J20 instalada en el chasis (proyecto original, Rev 2)." },
     { t: "p", x: "**Jumpers de la J20:** suelda JP1 y JP2 (EDID) y **JP3 (obligatorio)**. Te los explico con dibujos aquí:" },
     { t: "w", w: "jumpers", f: "J20" },
-    { t: "chk", id: "j20s", tit: "J20 soldada", i: [["j20a", "Resistencias y diodos soldados (banda del diodo según la serigrafía)."], ["j20b", "Zócalos, condensadores y cristal soldados; C3 con la polaridad correcta."], ["j20c", "Bornera J1, headers J3 y J5 y el DB15 (J4) soldados."], ["j20d", "Header J2 soldado por la cara inferior."], ["j20e", "JP3 soldado (y JP1/JP2 si quieres EDID)."], ["j20f", "Revisé puentes de estaño y no hay corto entre +5 V y GND."]] }
+    { t: "chk", id: "j20s", tit: "J20 soldada", i: [["j20a", "Resistencias y diodos soldados (banda del diodo según la serigrafía)."], ["j20b", "Zócalos, condensadores y cristal soldados; C3 con la polaridad correcta."], ["j20c", "Bornera J1, headers J3 y J5 y el DB15 (J4) soldados."], ["j20d", "Header J2 soldado por la cara inferior."], ["j20e", "JP3 soldado (y JP1/JP2 si quieres EDID)."], ["j20f", "Revisé puentes de estaño y no hay corto entre +5 V y GND."]] },
+    { t: "img", s: "sitio/img/fotos/j20-soldada.jpg", a: "Placa J20 soldada, con el ATmega, el relé LCC110 y los headers J3 (ICSP) y J5.", p: "Placa J20 soldada, con el ATmega, el relé LCC110 y los headers J3 (ICSP) y J5. Foto: JJaroll." }
   ] },
   { id: "4.3", t: "Placa J22 (frontal y audio)", b: [
     { t: "tabs", i: [["Montaje paso a paso", [{ t: "w", w: "mod", m: "ens", v: "board:J22" }]], ["Componentes y pines", [{ t: "w", w: "mod", m: "ens", v: "list:J22" }]]] },
     { t: "img", s: MB.img("J22_board_installed.jpg"), a: "Placa J22 instalada", p: "Placa J22 instalada (proyecto original)." },
     { t: "w", w: "jumpers", f: "J22" },
-    { t: "chk", id: "j22s", tit: "J22 soldada", i: [["j22a", "Resistencias, headers y bornera soldados."], ["j22b", "Header J1 soldado por la cara inferior."], ["j22c", "Micrófono y jumpers según tu plan (o sin montar)."], ["j22d", "Sin puentes de estaño ni cortos."]] }
+    { t: "chk", id: "j22s", tit: "J22 soldada", i: [["j22a", "Resistencias, headers y bornera soldados."], ["j22b", "Header J1 soldado por la cara inferior."], ["j22c", "Micrófono y jumpers según tu plan (o sin montar)."], ["j22d", "Sin puentes de estaño ni cortos."]] },
+    { t: "img", s: "sitio/img/fotos/j22-soldada.jpg", a: "Placa J22 soldada, con la bornera, el header J4 de audífonos y el jack del micrófono.", p: "Placa J22 soldada, con la bornera, el header J4 de audífonos y el jack del micrófono. Foto: JJaroll." }
   ] },
   { id: "4.4", t: "Placa Down Converter", b: [
     { t: "tabs", i: [["Montaje paso a paso", [{ t: "w", w: "mod", m: "ens", v: "board:DC" }]], ["Componentes y pines", [{ t: "w", w: "mod", m: "ens", v: "list:DC" }]]] },
     { t: "img", s: MB.img("down_converter_breakout_board.jpg"), a: "Placa down converter breakout", p: "La placa breakout real (proyecto original). Las borneras verdes de la izquierda y arriba son J2 y J1." },
     { t: "aviso", n: "aviso", x: "J7 es el **header de PCB** 43045-2400, no la carcasa 43020. Si compras la equivocada no encajará." },
     { t: "w", w: "jumpers", f: "Down Converter" },
-    { t: "chk", id: "dcs", tit: "Down Converter soldada", i: [["dc1", "J7, J1 y J2 soldados y alineados."], ["dc2", "Header del ventilador y JP1 según tu plan (o sin montar)."], ["dc3", "Sin cortos entre +5 V, +12 V y GND en las borneras."]] }
+    { t: "chk", id: "dcs", tit: "Down Converter soldada", i: [["dc1", "J7, J1 y J2 soldados y alineados."], ["dc2", "Header del ventilador y JP1 según tu plan (o sin montar)."], ["dc3", "Sin cortos entre +5 V, +12 V y GND en las borneras."]] },
+    { t: "img", s: "sitio/img/fotos/down-converter-soldada.jpg", a: "Placa Down Converter soldada, con JP1 puenteado en +5 V para el ventilador.", p: "Placa Down Converter soldada, con JP1 puenteado en +5 V para el ventilador. Foto: JJaroll." }
   ] },
   { id: "4.5", t: "PCB master: montaje", si: { ruta: "master" }, b: [
     { t: "aviso", n: "aviso", x: "El master es un diseño nuevo sin fabricar. Estos pasos salen del diseño y del informe; ajusta lo que encuentres en la placa real." },
@@ -242,7 +247,8 @@ MB.FASES = [
   ] },
   { id: "6.5", t: "Fija con tornillos", b: [
     { t: "p", x: "Los tornillos de montaje de cada placa son **GND común** con el chasis. Apriétalos bien y comprueba continuidad entre cada tornillo y GND." },
-    { t: "chk", id: "tornillos", tit: "Fijación", i: [["tn1", "J20 fijada con sus tornillos y continuidad a GND."], ["tn2", "J22 fijada con sus tornillos y continuidad a GND."], ["tn3", "Down Converter fijada con sus tornillos y continuidad a GND."]] }
+    { t: "chk", id: "tornillos", tit: "Fijación", i: [["tn1", "J20 fijada con sus tornillos y continuidad a GND."], ["tn2", "J22 fijada con sus tornillos y continuidad a GND."], ["tn3", "Down Converter fijada con sus tornillos y continuidad a GND."]] },
+    { t: "img", s: "sitio/img/fotos/placas-montadas.jpg", a: "Las tres placas atornilladas en el chasis, antes de cablear.", p: "Las tres placas atornilladas en el chasis, antes de cablear. Foto: JJaroll." }
   ] },
   { id: "6.6", t: "Instala el PCB master", si: { ruta: "master" }, b: [
     { t: "aviso", n: "aviso", x: "Diseño sin probar. Revisa en tu iMac que los bolsillos y los orificios coinciden antes de atornillar." },
@@ -251,7 +257,8 @@ MB.FASES = [
   ] },
   { id: "6.7", t: "Decide dónde va la Raspberry Pi 5", b: [
     { t: "lista", i: ["Con el master, la Pi 5 (con su case) cae en un hueco de **102 × 74 mm**.", "Los soportes `rpi_mount` son para **Pi 4**: el patrón de agujeros coincide, pero Ethernet y USB están intercambiados en la Pi 5. Revisa el recorte del bisel v3.", "Deja circulación de aire: la Pi 5 se calienta."] },
-    { t: "aviso", n: "consejo", x: "Antes de fijar nada, pon la Pi donde irá y comprueba que el cable micro-HDMI, el USB y el cable de alimentación llegan sin tensión." }
+    { t: "aviso", n: "consejo", x: "Antes de fijar nada, pon la Pi donde irá y comprueba que el cable micro-HDMI, el USB y el cable de alimentación llegan sin tensión." },
+    { t: "img", s: "sitio/img/fotos/montaje-cableado-pi.jpg", a: "Montaje de referencia cableado: la Pi 5 con su carcasa bajo el CRT, el amplificador y el adaptador HDMI→VGA.", p: "Montaje de referencia cableado: la Pi 5 con su carcasa bajo el CRT, el amplificador y el adaptador HDMI→VGA. Foto: JJaroll." }
   ] }
 ] },
 
