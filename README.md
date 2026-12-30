@@ -21,15 +21,42 @@ Este repositorio reúne **la documentación en español**, las **tres placas del
 
 ## Montaje de referencia
 
-![El iMac G3 funcionando con la Raspberry Pi 5](sitio/img/fotos/macberry-funcionando.jpg)
+<p align="center">
+  <img src="sitio/img/fotos/carrusel.webp" width="600" alt="Carrusel de fotos del montaje de referencia">
+</p>
 
-Las tres placas en español fabricadas, soldadas y montadas:
+<details>
+<summary>Ver las fotos una por una</summary>
+
+**El montaje funcionando**
+
+![El montaje funcionando](sitio/img/fotos/macberry-funcionando.jpg)
+
+**Placa J22 soldada**
+
+![Placa J22 soldada](sitio/img/fotos/j22-soldada.jpg)
+
+**Placa Down Converter soldada**
+
+![Placa Down Converter soldada](sitio/img/fotos/down-converter-soldada.jpg)
+
+**Placa J20 soldada**
+
+![Placa J20 soldada](sitio/img/fotos/j20-soldada.jpg)
+
+**Las tres placas fabricadas**
 
 ![Las tres placas fabricadas](sitio/img/fotos/pcbs-fabricadas.jpg)
 
-| Placas en el chasis | Cableado con la Pi 5 |
-|---|---|
-| ![Placas atornilladas en el chasis](sitio/img/fotos/placas-montadas.jpg) | ![Cableado completo](sitio/img/fotos/montaje-cableado-pi.jpg) |
+**Cableado con la Raspberry Pi 5**
+
+![Cableado con la Raspberry Pi 5](sitio/img/fotos/montaje-cableado-pi.jpg)
+
+**Las tres placas en el chasis**
+
+![Las tres placas en el chasis](sitio/img/fotos/placas-montadas.jpg)
+
+</details>
 
 Fotos: JJaroll.
 
